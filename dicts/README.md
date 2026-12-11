@@ -1,4 +1,4 @@
-# rim-bm 2.9.0
+# rim-bm 2.10.0
 
 Tekstbaserte rimkandidater for norsk bokmål. Bygger videre på den innsendte 2.0-pakken. Bruker uttaleregler, eksplisitte unntak og estimert trykkplassering; det er fortsatt ikke en full norsk uttaleordbok eller en lydtest.
 
@@ -38,6 +38,17 @@ Fra 2.7.0 godtas rene versmerker som `[Verse 1]` i alle profiler; første versjo
 Den eksplisitt tillatte skrivemåten `HÅN` gir ikke bokstaveringsvarsel i
 Hoggorm-profilen. Andre ord med store bokstaver vurderes som før, også i egne
 ord. Dette sier ikke hvordan Suno faktisk vil uttale dem.
+
+## Innholdssjekk (2.10)
+
+`--sjekk` ser også etter det rimporten ikke fanger, i vers og `[Rap]`:
+fyllhaler som bare bærer rimet («…, det er ikke stresset»), rimord som er
+partnerordet med forledd (betalt/talt) eller som står igjen inne i linja
+(«ved bordet tar ordet»), og vers på minst åtte linjer der under halvparten av
+linjene har noe konkret å se. Disse stopper `--streng`. Samme ordstamme tre
+ganger i ett vers, gjentatte fraser i nabolinjer, delte bilder, fyllfraser og
+enkeltlinjer uten bilder er advarsler. Portlinja viser `bilder N/M verslinjer`.
+Alt er tommelfingerregler på ordnivå, ikke en forståelse av meningen.
 
 ## Rimport (2.9)
 
@@ -178,7 +189,7 @@ Kjør fra prosjektroten:
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s dicts/tester -v
 ```
 
-172 tester. Fordelingen per testfil står i `../AGENTS.md`. Testene gjelder standardpakken; kontrolltestene for 2.6, 2.6.1, 2.6.2, 2.7, 2.8 og 2.9 bruker små, midlertidige datasett. Fullsuite-testene oppretter en egen midlertidig indekscache som slettes etter kjøring; de leser eller rydder ikke brukercachen. En brukeruttale kan med vilje gi andre resultater; standardpakken leveres med en tom brukerfil.
+186 tester. Fordelingen per testfil står i `../AGENTS.md`. Testene gjelder standardpakken; kontrolltestene for 2.6, 2.6.1, 2.6.2, 2.7, 2.8, 2.9 og 2.10 bruker små, midlertidige datasett. Fullsuite-testene oppretter en egen midlertidig indekscache som slettes etter kjøring; de leser eller rydder ikke brukercachen. En brukeruttale kan med vilje gi andre resultater; standardpakken leveres med en tom brukerfil.
 
 `.github/workflows/tests.yml` kjører suiten med medfølgende ordliste på Python 3.10 og 3.14 ved push og pull request. Arbeidsflyten bruker [checkout](https://github.com/actions/checkout) og [setup-python](https://github.com/actions/setup-python). En lokal testkjøring er ikke en bekreftelse på at GitHub-kjøringen er gjennomført.
 

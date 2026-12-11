@@ -108,7 +108,7 @@ class Port(unittest.TestCase):
         self.assertTrue(any('skjevt' in a['melding'] for a in sang['advarsler']))
 
     def test_flow_is_strict_only_with_streng(self):
-        tekst = '[Verse 1]\n{flow A 4}\n{rim AA}\nsol sol sol sol\nsol sol sol stol\n{flow A 4}\nsol sol sol sol sol stol\n'
+        tekst = '[Verse 1]\n{flow A 4}\n{rim AA}\nsol sol sol sol\nhus hus hus stol\n{flow A 4}\nsol sol sol sol sol stol\n'
         self.assertFalse(self.port(tekst)['godkjent'])
         self.assertTrue(self.port(tekst, streng=False)['godkjent'])
 

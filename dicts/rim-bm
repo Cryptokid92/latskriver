@@ -9,7 +9,8 @@ Bruk:
   rim-bm --par kald skall vei    sjekk par til rimloggen (kald/skall, kald/vei)
   rim-bm --par gata data         rent rim; multi når nøkkelen har to eller flere vokalkjerner
   rim-bm --tekst låt.txt         rimpar, rimskjema, stavelser, multi, flerord og innrim
-  rim-bm --tekst låt.txt --sjekk låtsjekk: gjenbruk, gjentakelser, merker, hook, flow, uttale
+  rim-bm --tekst låt.txt --sjekk låtsjekk: gjenbruk, gjentakelser, merker, hook, flow, uttale,
+                                 innhold (fyllhaler, gratisrim, omskriving, bilder)
   rim-bm --krok "linje" "linje"  krokverksted: stavelser, sluttrim, klisjé, brukt før
   rim-bm --info gatene           lydform, trykk, nøkkel og stavelser for et ord
   rim-bm kald --skrift           som v1: sammenlign stavemåte, ikke uttale
@@ -35,7 +36,7 @@ from dataclasses import asdict, dataclass
 from functools import lru_cache
 from pathlib import Path
 
-VERSION = "2.9.0"
+VERSION = "2.10.0"
 SOURCE_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
@@ -897,6 +898,179 @@ def _klisjeer(text: str) -> list[str]:
     return [k for k in KLISJE if re.search(r"(?<![a-zæøå])" + re.escape(k) + r"(?![a-zæøå])", low)]
 
 
+# --------------------------------------------------------------------------- innhold
+
+# Innholdssjekken (2.10) fanger det rimporten ikke ser: linjer som bare finnes for å lande
+# et rim, samme ord og samme tanke om igjen, og vers uten noe konkret å se. Alt er
+# tommelfingerregler på ordnivå (ingen språkmodell): funnene er pekere, ikke dom.
+#
+# Halefyll: en kort hale på slutten av linja som bare sier at noe «er» noe
+# («..., det er ikke stresset», «... den er satt»). Halen bærer rimet og sier ingenting.
+# Med et fyllord i halen («ikke», «bare», «på») stopper den porten; uten er den en advarsel,
+# fordi «det var trygt / det ble utrygt» kan være en bevisst kontrast.
+HALEFYLL = re.compile(
+    r"(?:^|[,;:–—-]\s*|\s)(?:og\s+|men\s+|så\s+)?(?:det|den|dette|alt|de|dem)\s+(?:er|var|blir|ble)"
+    r"(?P<fyll>(?:\s+(?:ikke|bare|så|helt|nok|jo|vel|no|noe|på|i|til|for))*)\s+[a-zæøåé]+$")
+FYLLFRASER = ("sånn er det", "det er sånn det er", "du vet", "på en måte", "liksom", "hva skal man si",
+              "når alt kommer til alt", "på sett og vis", "som jeg sa", "det er bare sånn")
+# Forstavelser og forledd som gjør et rimord til samme ord: betalt/talt, utrygt/trygt.
+FORLEDD = frozenset("be u ut for gjen om av over under inn opp mot til med fra ned sam mis an".split())
+# Pronomen og småord som ikke teller som gjentatt innhold.
+IKKE_INNHOLD = frozenset("dere deres henne ham hans hennes våre vårt vår ditt dine mitt mine sitt sine noen litt".split())
+# Ord som ikke gir lytteren noe å se: abstrakter, tid og sekkeord. Substantiv utenfor lista teller som bilde.
+ABSTRAKT = frozenset("""tid liv livet drøm følelse sjel smerte håp tanke minne sannhet frihet kjærlighet stillhet
+savn angst fred lykke glede sorg skyld frykt lengsel stress spørsmål svar mening grunn sak ting måte gang
+vibe vibes energi feeling flow problem greie greier situasjon alt noe ingenting natt kveld dag morgen uke år
+øyeblikk sekund minutt time stund evighet verden ord forklaring sum stemning følelser drømmer""".split())
+ABSTRAKT_SUFFIKS = ("het", "heten", "else", "elsen", "skap", "skapet", "dom", "dommen", "sjon", "sjonen")
+INNHOLD_GJENTAK = 3     # samme ordstamme så mange ganger i ett vers
+KONKRET_MIN = 0.5       # andel verslinjer som skal ha minst ett bilde
+KONKRET_LINJER = 8      # bildekravet stopper porten bare i vers med minst så mange linjer
+NESTEN_SAMME_MIN = 4    # bordet/ordet: det korte rimordet må ha minst så mange bokstaver
+
+
+def _stamme(w: str) -> str:
+    """Grov ordstamme for å telle gjentakelser: lappen/lappene/lapp → lap, lomma/lommen → lom."""
+    w = clean(w)
+    for suf in ("ene", "ane", "en", "et", "er", "a", "e"):
+        if w.endswith(suf) and len(w) - len(suf) >= 3:
+            w = w[:-len(suf)]
+            break
+    if len(w) >= 4 and w[-1] == w[-2]:
+        w = w[:-1]
+    return w
+
+
+ABSTRAKT_STAMMER = frozenset(_stamme(a) for a in ABSTRAKT)
+
+
+def _vers_like(navn: str) -> bool:
+    return _seksjon_type(navn) == "verse" or re.match(r"^\[?\s*rap\b", navn.lower()) is not None
+
+
+def _er_substantiv(w: str, wordset) -> bool:
+    """Bøyningstest mot ordbanken: et substantiv har en bestemt flertallsform (-ene)."""
+    w = clean(w)
+    baser = {w}
+    for suf in ("ene", "ane", "en", "et", "er", "a", "e"):
+        if w.endswith(suf) and len(w) - len(suf) >= 2:
+            baser.add(w[:-len(suf)])
+    for b in baser:
+        if b + "ene" in wordset or (b and b + b[-1] + "ene" in wordset) or (b.endswith("e") and b + "ne" in wordset):
+            return True
+    return False
+
+
+def _bilder(data: Data, ord_: list[str], linjestart: bool = True) -> list[str]:
+    """Konkrete ord i linja: substantiv som ikke er abstrakte, og egennavn midt i linja."""
+    out = []
+    for n, t in enumerate(ord_):
+        w = clean(t)
+        if len(w) < 3 or w in STOP or w in LYDORD:
+            continue
+        if n > 0 and t[:1].isupper() and t[1:2].islower():
+            out.append(t)  # egennavn: Havna, Oslo
+            continue
+        if w in ABSTRAKT or _stamme(w) in ABSTRAKT_STAMMER or w.endswith(ABSTRAKT_SUFFIKS):
+            continue
+        if _er_substantiv(w, data.wordset):
+            out.append(t)
+    return out
+
+
+def _nesten_samme(a: str, b: str, wordset) -> bool:
+    """betalt/talt, utrygt/trygt, motorvei/vei: det ene rimordet er det andre med et forledd foran.
+
+    Bare en ny konsonant foran (topp/stopp, bordet/ordet) er et ekte rim og gir ikke funn her.
+    """
+    a, b = clean(a), clean(b)
+    kort, lang = sorted((a, b), key=len)
+    if a == b or len(kort) < NESTEN_SAMME_MIN or not lang.endswith(kort):
+        return False
+    forledd = lang[:-len(kort)]
+    return forledd in FORLEDD or (len(forledd) >= 4 and forledd in wordset)
+
+
+def innhold_funn(data: Data, rep: dict) -> list[dict]:
+    """Fyllinjer, nesten like rimord, gjentatte ord og tanker, og vers uten bilder.
+
+    Bare vers og [Rap] sjekkes for gjentakelser og bilder; hook, bro og outro gjentar med vilje.
+    """
+    funn: list[dict] = []
+    add = lambda kind, msg, **x: funn.append({"type": kind, "melding": msg, **x})
+    konkret = [0, 0]
+    for sec in rep["seksjoner"]:
+        navn = _seksjon_kort(sec["navn"]) or "tekst"
+        linjer = sec["linjer"]
+        vers = _vers_like(sec["navn"])
+        for k, ln in enumerate(linjer, start=1):
+            core = " ".join(ln["ord"]).lower()
+            m = HALEFYLL.search(core) if vers else None
+            if m:
+                hale = m.group(0).strip(" ,;:–—-")
+                if m.group("fyll").strip():
+                    add("fyll", f"{navn} linje {k}: «{hale}» er en hale som bare bærer rimet — si noe som skjer",
+                        seksjon=navn, linje=k)
+                else:
+                    add("hale", f"{navn} linje {k}: slutter på «{hale}» — er det en tanke eller bare rimet?",
+                        seksjon=navn, linje=k)
+            for f in FYLLFRASER if vers else ():
+                if re.search(r"(?<![a-zæøå])" + re.escape(f) + r"(?![a-zæøå])", core):
+                    add("fyllfrase", f"{navn} linje {k}: «{f}»", seksjon=navn, linje=k)
+            if ln.get("rimer_med") and ln.get("type") in ("treff", "skjevt"):
+                if _nesten_samme(ln["sluttord"], ln["rimer_med"], data.wordset):
+                    add("rimord", f"{navn} linje {k}: «{ln['sluttord']}» / «{ln['rimer_med']}» er samme ord med "
+                        "forledd — rimet kommer gratis", seksjon=navn, linje=k)
+                elif k > 1 and vers and any(clean(t) == clean(ln["rimer_med"]) for t in ln["ord"][:-1]):
+                    add("rimord", f"{navn} linje {k}: rimordet «{ln['rimer_med']}» står igjen inne i linja "
+                        f"(«{ln['tekst']}») — rimet hviler på gjentakelsen", seksjon=navn, linje=k)
+        if not vers or not linjer:
+            continue
+
+        # Samme ordstamme tre ganger i ett vers.
+        stammer: dict[str, list[tuple[int, str]]] = defaultdict(list)
+        for k, ln in enumerate(linjer, start=1):
+            for t in ln["ord"]:
+                w = clean(t)
+                if len(w) >= 4 and w not in STOP and w not in LYDORD and w not in IKKE_INNHOLD:
+                    stammer[_stamme(w)].append((k, w))
+        for st, forek in sorted(stammer.items(), key=lambda x: -len(x[1])):
+            if len(forek) >= INNHOLD_GJENTAK:
+                ord_ = ", ".join(dict.fromkeys(w for _, w in forek))
+                add("gjentatt", f"{navn}: {ord_} ×{len(forek)} (linje {', '.join(str(k) for k, _ in forek)})",
+                    seksjon=navn)
+
+        # Samme tanke i nabolinjer: tre like ord på rad, eller to felles innholdsord.
+        for k in range(1, len(linjer)):
+            a, b = linjer[k - 1], linjer[k]
+            wa, wb = [clean(t) for t in a["ord"]], [clean(t) for t in b["ord"]]
+            felles_gram = [g for g in _gram(wa, 3) if g in set(_gram(wb, 3)) and not all(w in STOP for w in g)]
+            sa = {_stamme(w) for w in wa if _innhold(w)}
+            sb = {_stamme(w) for w in wb if _innhold(w)}
+            felles = sorted(sa & sb)
+            if felles_gram:
+                add("omskriving", f"{navn} linje {k}–{k + 1}: «{' '.join(felles_gram[0])}» i begge — "
+                    "sier linja noe nytt?", seksjon=navn, linje=k + 1)
+            elif len(felles) >= 2:
+                add("likt bilde", f"{navn} linje {k}–{k + 1}: deler {', '.join(felles)} — samme bilde to ganger",
+                    seksjon=navn, linje=k + 1)
+
+        # Bilder: minst halvparten av verslinjene skal ha noe konkret.
+        uten = []
+        for k, ln in enumerate(linjer, start=1):
+            if _bilder(data, ln["ord"]):
+                konkret[0] += 1
+            else:
+                uten.append(k)
+            konkret[1] += 1
+        if uten and len(linjer) >= KONKRET_LINJER and len(uten) > (1 - KONKRET_MIN) * len(linjer):
+            add("bilder", f"{navn}: {len(linjer) - len(uten)} av {len(linjer)} linjer har noe konkret "
+                f"(linje {', '.join(map(str, uten))} har ingenting å se)", seksjon=navn)
+        elif uten:
+            add("abstrakt", f"{navn} linje {', '.join(map(str, uten))}: ingenting konkret å se", seksjon=navn)
+    return funn
+
+
 # Tillatt avvik fra flowens stavelsestall. Samme romslighet som den gamle vers-mot-vers-sjekken.
 # Med --streng gjelder promptens krav på høyst én (FLOW_AVVIK_STRENG).
 FLOW_AVVIK = 3
@@ -1079,6 +1253,7 @@ def sjekk_tekst(data: Data, text: str, fasit_dirs: list[Path], profil: str = "ho
                 ukjent.append(clean(t))
     if ukjent:
         add("uttale", "ikke i ordbanken eller egne-ord (engelsk/slang?): " + ", ".join(ukjent[:15]))
+    funn.extend(innhold_funn(data, rep))
     return funn
 
 
@@ -1094,8 +1269,9 @@ def print_sjekk(funn: list[dict]) -> None:
 
 # Trykklette småord som ikke skal bære et rim alene («vite det», «vil det»).
 SVAKE_SLUTTORD = frozenset("det den dem de en et ei er og som at i av om".split())
-# Sjekkfunn som stopper porten. Resten (gjenbruk, gjentakelse, merker, uttale, ad-libs) er advarsler.
-PORT_TYPER = ("avkorting", "refreng", "flow", "klisjé")
+# Sjekkfunn som stopper porten. Resten (gjenbruk, gjentakelser, merker, uttale, ad-libs, hale, fyllfrase,
+# omskriving, likt bilde, abstrakt) er advarsler.
+PORT_TYPER = ("avkorting", "refreng", "flow", "klisjé", "fyll", "rimord", "bilder")
 FORSLAG_ANTALL = 5
 
 
@@ -1215,14 +1391,18 @@ def port_tekst(data: Data, rep: dict, funn: list[dict], profil: str = "hoggorm")
                          "sluttord": w, "partner": pw, "forslag": forslag})
     for f in funn:
         (feil if f["type"] in PORT_TYPER else advarsler).append(f)
+    versl = [l for s in rep["seksjoner"] if _vers_like(s["navn"]) for l in s["linjer"]]
+    bilder = sum(bool(_bilder(data, l["ord"])) for l in versl)
     return {"profil": profil, "godkjent": not feil, "rimkrav": totalt, "rimkrav_oppfylt": oppfylt,
-            "rimandel": round(oppfylt / totalt, 3) if totalt else None, "feil": feil, "advarsler": advarsler}
+            "rimandel": round(oppfylt / totalt, 3) if totalt else None,
+            "bildelinjer": bilder, "verslinjer": len(versl), "feil": feil, "advarsler": advarsler}
 
 
 def print_port(port: dict) -> None:
     andel = f"{round(port['rimandel'] * 100)} %" if port["rimandel"] is not None else "ingen rimkrav"
     status = "GODKJENT" if port["godkjent"] else f"IKKE GODKJENT — {len(port['feil'])} feil"
-    print(f"Port (streng, {port['profil']}): {status} · rene rim {port['rimkrav_oppfylt']}/{port['rimkrav']} ({andel})")
+    bilder = f" · bilder {port['bildelinjer']}/{port['verslinjer']} verslinjer" if port.get("verslinjer") else ""
+    print(f"Port (streng, {port['profil']}): {status} · rene rim {port['rimkrav_oppfylt']}/{port['rimkrav']} ({andel}){bilder}")
     for f in port["feil"]:
         print(f"  [{f['type']}] {f['melding']}")
 
@@ -1345,9 +1525,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--egne", type=Path, default=EGNE, help=f"Egne ord, slang og steder (standard: {EGNE})")
     p.add_argument("--profil", choices=("sang", "rap", "hoggorm"), default=None,
                    help="Regler for --sjekk og arkiv for --krok (standard: hoggorm; sang krever ikke rapmerker)")
-    p.add_argument("--sjekk", action="store_true", help="Med --tekst: låtsjekk (gjenbruk, gjentakelser, merker, hook, flow, uttale)")
+    p.add_argument("--sjekk", action="store_true", help="Med --tekst: låtsjekk (gjenbruk, gjentakelser, merker, hook, flow, uttale, innhold)")
     p.add_argument("--streng", action="store_true",
-                   help="Med --sjekk: port med ja/nei og returkode 1 (rimkrav, {rim AABB}, flow ±1, erstatningsord)")
+                   help="Med --sjekk: port med ja/nei og returkode 1 (rimkrav, {rim AABB}, flow ±1, fyll, bilder, erstatningsord)")
     p.add_argument("--fasit", type=Path, action="append",
                    help="Mappe med tidligere låter for --sjekk og --krok (kan gjentas)")
     p.add_argument("--ingen-cache", action="store_true", help="Bygg indeksen uten å lese eller skrive cache")

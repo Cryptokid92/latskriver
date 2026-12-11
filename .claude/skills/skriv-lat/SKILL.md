@@ -15,7 +15,7 @@ Svar på norsk bokmål.
   Er briefen til Hoggorm, gjelder Hoggorm-profilen nederst i fila.
 - Les `fornoyd/`, `ad-libs.md` og `style-bank.md` hvis de finnes, og lytteloggene nederst i de
   siste låtfilene i `tekster/`. Si kort hvilke som mangler. Ikke kopier formuleringer derfra.
-- `python3 dicts/rim-bm --versjon` skal vise 2.9.0 eller nyere.
+- `python3 dicts/rim-bm --versjon` skal vise 2.10.0 eller nyere.
 
 Profil: `hoggorm` når briefen sier Hoggorm, `rap` for rap/drill, ellers `sang`.
 
@@ -58,9 +58,17 @@ Returkode 0 og `Port (...): GODKJENT` betyr ferdig. Ved `IKKE GODKJENT`:
 - `trykklett småord bærer rimet` betyr at et ord som «det» eller «som» står i rimposisjon.
   Flytt et innholdsord til slutten.
 - `[flow]`: linja avviker mer enn én stavelse fra blokka. Kutt eller legg til innhold, ikke fyllord.
+- `[fyll]`: halen på slutten («det er ikke stresset», «den er på fall») bærer bare rimet.
+  Skriv en linje der noe skjer eller noe vises, og la rimordet komme ut av det.
+- `[rimord]`: rimet er gratis (betalt/talt, eller partnerordet står igjen inne i linja).
+  Finn et ord som rimer uten å være samme ord.
+- `[bilder]`: verset har for få ting å se. Bytt forklaringer og følelsesord med konkrete
+  ting, steder og handlinger fra scenen.
 - `[refreng]`, `[avkorting]`, `[klisjé]`, `[rimmerke]`: rett som meldingen sier.
-- Les også advarslene under «Sjekk:» (gjenbruk, gjentakelser, uttale). De stopper ikke porten,
-  men gjenbruk og klisjeer skal vurderes.
+- Les også advarslene under «Sjekk:». De stopper ikke porten, men skal vurderes:
+  `[gjentatt]` (samme ord tre ganger i et vers), `[omskriving]` og `[likt bilde]` (nabolinja sier
+  det samme), `[hale]`, `[fyllfrase]`, `[abstrakt]`, gjenbruk og uttale. Hvert vers skal bringe
+  noe nytt: ny handling, nytt sted eller ny detalj, ikke samme scene fortalt på nytt.
 
 Kjør porten igjen etter hver runde. Er den fortsatt rød etter tre runder, lever likevel og list
 de gjenstående feilene ærlig. Aldri påstå at porten er grønn uten at den er kjørt.
@@ -83,7 +91,7 @@ med tomme versjonsblokker. Behold kontrollkopien ved siden av. Ikke commit uten 
 1. Tittel og krok, pluss to reserver med én linje hver om hvorfor de tapte.
 2. Den rene teksten i én kodeblokk, klar til å lime inn i Suno. Hele hooken skrevet ut hver gang.
 3. Stilprompt og ekskluderingsliste i hver sin kodeblokk.
-4. Én rapportlinje: `Port: GODKJENT · rene rim 14/14 (100 %) · flow A=10, B=12 · 2 runder`
+4. Én rapportlinje: `Port: GODKJENT · rene rim 14/14 (100 %) · bilder 30/32 · flow A=10, B=12 · 2 runder`
    (tallene fra siste kjøring).
 5. «Svakest»: én konkret svakhet.
 

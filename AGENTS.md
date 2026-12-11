@@ -79,6 +79,14 @@ kontrollprofiler og avgrenset omskriving med låste linjer.
   i rimposisjon stopper porten. Med `--streng` er flowgrensen én; uten er den
   fortsatt tre. Målingen før endringen: 27 % av verslinjene i `strofe-klar` og
   `strofe-brukt` hadde ingen ren rimpartner.
+- Innholdssjekk (2.10.0, Nikolai godtok anbefalingen 2026-12-11): `--sjekk` melder
+  fyllhaler, gratisrim, gjentakelser, omskriving og bildeandel i vers og `[Rap]`.
+  Porten stopper bare på det som er presist nok: `fyll` (hale med fyllord),
+  `rimord` (forledd eller rimordet gjentatt i linja) og `bilder` (vers på minst
+  åtte linjer der under halvparten har noe konkret). Resten er advarsler.
+  Kalibrert mot «Øverste plassen» og 21 låter i `tekster/`; se `dicts/ENDRINGER.md`.
+  Ingen API eller språkmodell: substantiv kjennes igjen ved bøyning i ordbanken.
+  At et vers forteller samme handling med andre ord fanges ikke.
 - Ferdigheten `.claude/skills/skriv-lat/` kjører skriv → port → rett (høyst
   tre runder) i Claude Code, uten API-nøkkel, og lagrer i `tekster/utkast/`.
 
@@ -95,12 +103,14 @@ og for flowblokkene:
 `python3 -m unittest discover -s dicts/tester -p test_v28.py -v`
 og for rimporten:
 `python3 -m unittest discover -s dicts/tester -p test_v29.py -v`
-Disse har henholdsvis sju, fjorten, tjueén, femten, fjorten og seksten tester med små,
+og for innholdssjekken:
+`python3 -m unittest discover -s dicts/tester -p test_v210.py -v`
+Disse har henholdsvis sju, fjorten, tjueén, femten, fjorten, seksten og fjorten tester med små,
 midlertidige datasett og må ikke tolkes som verifikasjon av norsk uttalekvalitet.
 
 Full suite er kjørt med `python3 -m unittest discover -s dicts/tester -v`
 mot den komplette Norsk ordbank-ordlista (600 400 former i
-`dicts/norsk-ordbank-bm/former-utf8.txt`). Resultat for 2.9.0: 172 tester, 0 feilet,
+`dicts/norsk-ordbank-bm/former-utf8.txt`). Resultat for 2.10.0: 186 tester, 0 feilet,
 0 errors, 0 hoppet over.
 
 - test_rim_bm.py: 27 bestått
@@ -115,8 +125,9 @@ mot den komplette Norsk ordbank-ordlista (600 400 former i
 - test_v27.py: 15 bestått
 - test_v28.py: 14 bestått
 - test_v29.py: 16 bestått
+- test_v210.py: 14 bestått
 
-Kjørt lokalt med Python 3.14.8 (2.9.0: Python 3.14 i skymiljøet). Python 3.10-syntaks og workflow-YAML er
+Kjørt lokalt med Python 3.14.8 (2.9.0 og 2.10.0: Python 3.14 i skymiljøet). Python 3.10-syntaks og workflow-YAML er
 kontrollert. CI er konfigurert for 3.10 og 3.14 i `.github/workflows/tests.yml`,
 men GitHub-kjøring er ikke utført her. Ingen Suno-/lydtest er utført.
 
