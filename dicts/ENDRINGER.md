@@ -1,3 +1,19 @@
+# Endringer fra 2.9.0 til 2.10.0
+
+Innholdssjekk ved siden av rimporten, etter de svake versa i «Øverste plassen»: rimporten fanget rimene, men ikke fyllinjene, gjentakelsene og de få bildene.
+
+- `--sjekk` melder nå også innhold, i vers og `[Rap]` (hook, bro og outro gjentar med vilje):
+  - `[fyll]`: en kort hale på slutten av linja som bare sier at noe er noe, med fyllord («…, det er ikke stresset», «den er på fall»). Stopper porten.
+  - `[hale]`: samme hale uten fyllord («det var trygt»). Advarsel, fordi det kan være en bevisst kontrast.
+  - `[rimord]`: rimordet er partnerordet med forledd (betalt/talt, utrygt/trygt), eller partnerordet står igjen inne i linja («Hu legger ett nytt ord på bordet / Og ingen ved bordet tar ordet»). Stopper porten. En ny konsonant foran (topp/stopp) er et ekte rim og gir ikke funn.
+  - `[bilder]`: under halvparten av linjene i et vers på minst åtte linjer har noe konkret (et substantiv som ikke er abstrakt, eller et egennavn). Stopper porten. I kortere vers, og for enkeltlinjer, er det advarselen `[abstrakt]`.
+  - `[gjentatt]`: samme ordstamme tre ganger i ett vers (lappen ×3). `[omskriving]`: tre like ord på rad i nabolinjer. `[likt bilde]`: nabolinjer som deler to innholdsord. `[fyllfrase]`: «du vet», «liksom», «på en måte» og lignende. Alle er advarsler.
+- Portlinja viser bildeandelen: `· bilder 30/32 verslinjer`. JSON-porten har `bildelinjer` og `verslinjer`.
+- Substantiv kjennes igjen ved bøyning i ordbanken (har formen `-ene`). Abstrakte ord står i `ABSTRAKT` og endelsene i `ABSTRAKT_SUFFIKS`; tid og sekkeord («natt», «ting», «følelse») teller ikke som bilder.
+- Kalibrering: på «Øverste plassen» gir sjekken seks innholdsfeil (fire fyllhaler og to gratisrim) i tillegg til de sju rimfeilene. På 21 andre låter i `tekster/` (strofe-klar, strofe-brukt, la-liga, sommer 01–05) stopper innholdsdelen porten fire ganger: utrygt/trygt, betalt/talt, regningen/beregningen og «og det er helt rett».
+- Det som ikke fanges: at et vers forteller samme handling flere ganger med ulike ord (vers én i «Øverste plassen»). Det krever å forstå meningen og vurderes fortsatt ved lesing.
+- `test_v29.py`: én testlinje er skrevet om fordi den gjentok rimordet inne i linja. 14 nye tester i `test_v210.py`, til sammen 186.
+
 # Endringer fra 2.8.0 til 2.9.0
 
 - Rimport: `--sjekk --streng` gir `GODKJENT` eller `IKKE GODKJENT` med returkode 1, og andelen rimkrav som har rent rim-bm-treff. JSON har `port` (godkjent, rimkrav, rimkrav_oppfylt, rimandel, feil, advarsler).

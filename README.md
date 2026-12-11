@@ -12,7 +12,7 @@ Krever Python 3.10 eller nyere:
 ```bash
 python3 dicts/rim-bm kald --vanlige -n 12
 python3 dicts/rim-bm --tekst lat.txt --sjekk --profil sang
-python3 dicts/rim-bm --tekst lat.txt --sjekk --streng --profil rap   # port: ja/nei
+python3 dicts/rim-bm --tekst lat.txt --sjekk --streng --profil rap   # port: rim og innhold, ja/nei
 python3 dicts/rim-bm --krok "Jeg retter én feil om gangen" "Hodet er klart, jeg tar min fart"
 ```
 
