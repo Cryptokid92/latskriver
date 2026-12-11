@@ -87,6 +87,13 @@ kontrollprofiler og avgrenset omskriving med låste linjer.
   Kalibrert mot «Øverste plassen» og 21 låter i `tekster/`; se `dicts/ENDRINGER.md`.
   Ingen API eller språkmodell: substantiv kjennes igjen ved bøyning i ordbanken.
   At et vers forteller samme handling med andre ord fanges ikke.
+- Smaksregler (2.11.0, Nikolai godtok anbefalingen 2026-12-11): utledet fra de fire
+  låtene i den private `fornoyd/` og sammenlignet med 32 tekster i `tekster/`. Ligger
+  i Hoggorm-profilen i `Låtskriver.md` som grep, ikke innhold. Ingen låter, sitater,
+  titler eller bilder fra favorittene i repoet (beslutning fra PR #7). Tre målbare trekk
+  er advarsler i Hoggorm-profilen (`pronomen`, `tall`, `ad-libs`), kalibrert slik at
+  ingen favoritt får funn. Ingen favoritt består `--streng` på rim (15–67 % rene);
+  porten er bevisst ikke løsnet.
 - Ferdigheten `.claude/skills/skriv-lat/` kjører skriv → port → rett (høyst
   tre runder) i Claude Code, uten API-nøkkel, og lagrer i `tekster/utkast/`.
 
@@ -105,12 +112,14 @@ og for rimporten:
 `python3 -m unittest discover -s dicts/tester -p test_v29.py -v`
 og for innholdssjekken:
 `python3 -m unittest discover -s dicts/tester -p test_v210.py -v`
-Disse har henholdsvis sju, fjorten, tjueén, femten, fjorten, seksten og fjorten tester med små,
+og for smaksadvarslene:
+`python3 -m unittest discover -s dicts/tester -p test_v211.py -v`
+Disse har henholdsvis sju, fjorten, tjueén, femten, fjorten, seksten, fjorten og tretten tester med små,
 midlertidige datasett og må ikke tolkes som verifikasjon av norsk uttalekvalitet.
 
 Full suite er kjørt med `python3 -m unittest discover -s dicts/tester -v`
 mot den komplette Norsk ordbank-ordlista (600 400 former i
-`dicts/norsk-ordbank-bm/former-utf8.txt`). Resultat for 2.10.0: 186 tester, 0 feilet,
+`dicts/norsk-ordbank-bm/former-utf8.txt`). Resultat for 2.11.0: 199 tester, 0 feilet,
 0 errors, 0 hoppet over.
 
 - test_rim_bm.py: 27 bestått
@@ -126,8 +135,9 @@ mot den komplette Norsk ordbank-ordlista (600 400 former i
 - test_v28.py: 14 bestått
 - test_v29.py: 16 bestått
 - test_v210.py: 14 bestått
+- test_v211.py: 13 bestått
 
-Kjørt lokalt med Python 3.14.8 (2.9.0 og 2.10.0: Python 3.14 i skymiljøet). Python 3.10-syntaks og workflow-YAML er
+Kjørt lokalt med Python 3.14.8 (2.9.0–2.11.0: Python 3.14 i skymiljøet). Python 3.10-syntaks og workflow-YAML er
 kontrollert. CI er konfigurert for 3.10 og 3.14 i `.github/workflows/tests.yml`,
 men GitHub-kjøring er ikke utført her. Ingen Suno-/lydtest er utført.
 
