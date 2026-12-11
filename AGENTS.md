@@ -71,6 +71,16 @@ kontrollprofiler og avgrenset omskriving med låste linjer.
   flowsjekken vers-mot-vers-sjekken; uten merker er gammel oppførsel beholdt.
   Avviksgrensen er bevisst fortsatt ±3 (`FLOW_AVVIK`) mens prompten krever
   høyst én. PR #6 er erstattet av denne porten.
+- Rimport (2.9.0, Nikolais valg 2026-12-11: «rimport + skrive-løkke»):
+  `--sjekk --streng` er ja/nei med returkode 1. `{rim AABB}` i kontrollkopien
+  setter rimkravene; uten merke kreves rent rim på linje to og fire i hver
+  firergruppe i vers og `[Rap]`. Rap/Hoggorm godtar ikke skjevt rim eller
+  assonans i rimposisjon; sang godtar skjevt med advarsel. Trykklette småord
+  i rimposisjon stopper porten. Med `--streng` er flowgrensen én; uten er den
+  fortsatt tre. Målingen før endringen: 27 % av verslinjene i `strofe-klar` og
+  `strofe-brukt` hadde ingen ren rimpartner.
+- Ferdigheten `.claude/skills/skriv-lat/` kjører skriv → port → rett (høyst
+  tre runder) i Claude Code, uten API-nøkkel, og lagrer i `tekster/utkast/`.
 
 ## Verifikasjon og miljøbegrensninger
 Kjør fra prosjektroten:
@@ -83,12 +93,14 @@ og for krokverkstedet:
 `python3 -m unittest discover -s dicts/tester -p test_v27.py -v`
 og for flowblokkene:
 `python3 -m unittest discover -s dicts/tester -p test_v28.py -v`
-Disse har henholdsvis sju, fjorten, tjueén, femten og fjorten tester med små,
+og for rimporten:
+`python3 -m unittest discover -s dicts/tester -p test_v29.py -v`
+Disse har henholdsvis sju, fjorten, tjueén, femten, fjorten og seksten tester med små,
 midlertidige datasett og må ikke tolkes som verifikasjon av norsk uttalekvalitet.
 
 Full suite er kjørt med `python3 -m unittest discover -s dicts/tester -v`
 mot den komplette Norsk ordbank-ordlista (600 400 former i
-`dicts/norsk-ordbank-bm/former-utf8.txt`). Resultat for 2.8.0: 156 tester, 0 feilet,
+`dicts/norsk-ordbank-bm/former-utf8.txt`). Resultat for 2.9.0: 172 tester, 0 feilet,
 0 errors, 0 hoppet over.
 
 - test_rim_bm.py: 27 bestått
@@ -102,8 +114,9 @@ mot den komplette Norsk ordbank-ordlista (600 400 former i
 - test_v262.py: 21 bestått
 - test_v27.py: 15 bestått
 - test_v28.py: 14 bestått
+- test_v29.py: 16 bestått
 
-Kjørt lokalt med Python 3.14.8. Python 3.10-syntaks og workflow-YAML er
+Kjørt lokalt med Python 3.14.8 (2.9.0: Python 3.14 i skymiljøet). Python 3.10-syntaks og workflow-YAML er
 kontrollert. CI er konfigurert for 3.10 og 3.14 i `.github/workflows/tests.yml`,
 men GitHub-kjøring er ikke utført her. Ingen Suno-/lydtest er utført.
 
@@ -117,9 +130,8 @@ valgt bort automatisk generering og LLM-dommer. Testene ligger i
 
 ## Neste arbeid
 1. Behold full suite med komplett datasett som regresjonskontroll ved nye endringer.
-2. Flowblokker finnes fra 2.8.0. Neste: stram inn stavelseskontrollen per
-   flowblokk (`FLOW_AVVIK` fra 3 mot promptens høyst én, eventuelt per profil),
-   og vurder å kreve minst ett flowskifte i rapvers på seksten bars.
+2. Flowblokker finnes fra 2.8.0, og `--streng` bruker grensen én fra 2.9.0.
+   Neste: vurder om standardgrensen uten `--streng` også skal ned, og vurder å kreve minst ett flowskifte i rapvers på seksten bars.
    Verktøyets stavelsestall er anslag; test innstrammingen mot ekte låter og
    lyttelogger før den gjøres streng.
 3. Vurder separate profilfiler og oppdeling av den store prompten uten å miste

@@ -35,7 +35,7 @@ from dataclasses import asdict, dataclass
 from functools import lru_cache
 from pathlib import Path
 
-VERSION = "2.8.0"
+VERSION = "2.9.0"
 SOURCE_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
@@ -607,6 +607,16 @@ DIGIT = re.compile(r"\d")
 # Flowmerke på egen linje: {flow A} eller {flow A 10} (navn og valgfritt stavelsesmål). «flyt» godtas også.
 FLOW = re.compile(r"^\{\s*(?:flow|flyt)\s+([0-9A-Za-zÆØÅæøå]+)(?:\s+(\d+))?\s*\}$", re.I)
 KROLLMERKE = re.compile(r"^\{.*\}$")
+# Rimskjemamerke på egen linje: {rim AABB}. X eller - er en fri linje uten rimkrav.
+RIMMERKE = re.compile(r"^\{\s*rim\s+([A-Za-zÆØÅæøå\-]+)\s*\}$", re.I)
+
+
+def rim_merke(line: str) -> str | None:
+    """Skjemaet i et rimmerke, med store bokstaver og - for fri linje, ellers None."""
+    m = RIMMERKE.match(line.strip())
+    if not m:
+        return None
+    return m.group(1).upper().replace("X", "-")
 
 
 def flow_merke(line: str) -> tuple[str, int | None] | None:
@@ -649,7 +659,7 @@ def _innrim(data: Data, tokens: list[str]) -> list[str]:
 
 def analyse_text(data: Data, text: str) -> dict:
     sections: list[dict] = []
-    cur = {"navn": "", "linjer": [], "blokker": []}
+    cur = {"navn": "", "linjer": [], "blokker": [], "rimblokker": []}
     warnings: list[str] = []
     for raw in text.splitlines():
         line = raw.strip()
@@ -658,14 +668,18 @@ def analyse_text(data: Data, text: str) -> dict:
         if line.startswith("[") and line.endswith("]"):
             if cur["navn"] or cur["linjer"]:
                 sections.append(cur)
-            cur = {"navn": line, "linjer": [], "blokker": []}
+            cur = {"navn": line, "linjer": [], "blokker": [], "rimblokker": []}
             continue
         if KROLLMERKE.match(line):
             merke = flow_merke(line)
+            skjema = rim_merke(line)
             if merke:
                 cur["blokker"].append({"flow": merke[0], "mal": merke[1], "linjer": [], "stavelser": []})
+            elif skjema:
+                cur["rimblokker"].append({"skjema": skjema, "linjer": []})
             else:
-                warnings.append(f"Ukjent merke «{line}» — flowmerker skrives {{flow A}} eller {{flow A 10}}.")
+                warnings.append(f"Ukjent merke «{line}» — flowmerker skrives {{flow A}} eller {{flow A 10}}, "
+                                "rimmerker {rim AABB}.")
             continue
         core = ADLIB.sub(" ", line)
         if DIGIT.search(core):
@@ -691,6 +705,8 @@ def analyse_text(data: Data, text: str) -> dict:
         if blokk:
             blokk["linjer"].append(len(cur["linjer"]))
             blokk["stavelser"].append(stav)
+        if cur["rimblokker"]:
+            cur["rimblokker"][-1]["linjer"].append(len(cur["linjer"]))
     if cur["navn"] or cur["linjer"]:
         sections.append(cur)
 
@@ -744,6 +760,7 @@ def analyse_text(data: Data, text: str) -> dict:
         sec["skjema"] = "".join(l["bokstav"] for l in sec["linjer"])
         sec["stavelser"] = [l["stav"] for l in sec["linjer"]]
         sec["blokker"] = [b for b in sec["blokker"] if b["linjer"]]
+        sec["rimblokker"] = [b for b in sec["rimblokker"] if b["linjer"]]
     return {"seksjoner": sections, "rimpar": list(pairs.values()), "assonanspar": assonans_par,
             "advarsler": warnings}
 
@@ -880,12 +897,13 @@ def _klisjeer(text: str) -> list[str]:
     return [k for k in KLISJE if re.search(r"(?<![a-zæøå])" + re.escape(k) + r"(?![a-zæøå])", low)]
 
 
-# Tillatt avvik fra flowens stavelsestall. Samme romslighet som den gamle vers-mot-vers-sjekken;
-# innstrammingen (Låtskriver.md sier høyst én) er neste steg, se AGENTS.md.
+# Tillatt avvik fra flowens stavelsestall. Samme romslighet som den gamle vers-mot-vers-sjekken.
+# Med --streng gjelder promptens krav på høyst én (FLOW_AVVIK_STRENG).
 FLOW_AVVIK = 3
+FLOW_AVVIK_STRENG = 1
 
 
-def _sjekk_flow(secs: list[dict], verses: list[dict], add) -> None:
+def _sjekk_flow(secs: list[dict], verses: list[dict], add, avvik: int = FLOW_AVVIK) -> None:
     """Linjer med samme flownavn skal ha omtrent samme stavelsestall, på tvers av seksjoner."""
     flows: dict[str, dict] = {}
     for sec in secs:
@@ -905,7 +923,7 @@ def _sjekk_flow(secs: list[dict], verses: list[dict], add) -> None:
                 counts[s] = counts.get(s, 0) + 1
             mal, kilde = max(counts, key=counts.get), "vanligst"
         for sec, k, s in f["linjer"]:
-            if abs(s - mal) > FLOW_AVVIK:
+            if abs(s - mal) > avvik:
                 add("flow", f"{_seksjon_kort(sec['navn']) or 'tekst'} linje {k}: {s} stavelser, flow {navn} har {mal} ({kilde})")
     for v in verses:
         uten = [k for k, l in enumerate(v["linjer"], start=1) if l["flow"] is None]
@@ -913,7 +931,8 @@ def _sjekk_flow(secs: list[dict], verses: list[dict], add) -> None:
             add("flow", f"{_seksjon_kort(v['navn'])}: linje {', '.join(map(str, uten))} mangler flowmerke")
 
 
-def sjekk_tekst(data: Data, text: str, fasit_dirs: list[Path], profil: str = "hoggorm") -> list[dict]:
+def sjekk_tekst(data: Data, text: str, fasit_dirs: list[Path], profil: str = "hoggorm",
+                streng: bool = False) -> list[dict]:
     if profil not in ("sang", "rap", "hoggorm"):
         raise ValueError(f"Ukjent profil: {profil}")
     funn: list[dict] = []
@@ -1006,7 +1025,7 @@ def sjekk_tekst(data: Data, text: str, fasit_dirs: list[Path], profil: str = "ho
     verses = [s for s in secs if _seksjon_type(s["navn"]) == "verse" and s["linjer"]]
     har_flow = any(s["blokker"] for s in secs)
     if har_flow:
-        _sjekk_flow(secs, verses, add)
+        _sjekk_flow(secs, verses, add, FLOW_AVVIK_STRENG if streng else FLOW_AVVIK)
     for v in [] if har_flow else verses[1:]:
         base = verses[0]
         for k, (a, b) in enumerate(zip(base["stavelser"], v["stavelser"]), start=1):
@@ -1068,6 +1087,143 @@ def print_sjekk(funn: list[dict]) -> None:
     if not funn:
         print("  ingen funn")
     for f in funn:
+        print(f"  [{f['type']}] {f['melding']}")
+
+
+# --------------------------------------------------------------------------- --streng
+
+# Trykklette småord som ikke skal bære et rim alene («vite det», «vil det»).
+SVAKE_SLUTTORD = frozenset("det den dem de en et ei er og som at i av om".split())
+# Sjekkfunn som stopper porten. Resten (gjenbruk, gjentakelse, merker, uttale, ad-libs) er advarsler.
+PORT_TYPER = ("avkorting", "refreng", "flow", "klisjé")
+FORSLAG_ANTALL = 5
+
+
+def _rimkrav(sec: dict) -> tuple[list[tuple[int, list[int]]], list[str]]:
+    """(linje, mulige partnere) for hver linje som må rime, pluss feil i rimmerkene.
+
+    Med {rim AABB}: skjemaet gjentas over linjene etter merket; hver linje etter den første
+    med samme bokstav i samme runde må rime rent på en tidligere. Uten merke, i vers og [Rap]:
+    i hver gruppe på fire må linje to og fire rime rent på en annen linje i gruppa
+    (dekker AABB, ABAB, ABCB og rimkjeder). Andre seksjoner har ikke rimkrav uten merke.
+    """
+    krav: list[tuple[int, list[int]]] = []
+    merkefeil: list[str] = []
+    navn = _seksjon_kort(sec["navn"]) or "tekst"
+    if sec["rimblokker"]:
+        for b in sec["rimblokker"]:
+            sk, nr = b["skjema"], [k - 1 for k in b["linjer"]]
+            for start in range(0, len(nr), len(sk)):
+                runde = nr[start:start + len(sk)]
+                full = len(runde) == len(sk)
+                grupper: dict[str, list[int]] = defaultdict(list)
+                for bokstav, i in zip(sk, runde):
+                    if bokstav != "-":
+                        grupper[bokstav].append(i)
+                for bokstav, idx in grupper.items():
+                    if len(idx) == 1 and full and sk.count(bokstav) == 1:
+                        merkefeil.append(f"{navn} linje {idx[0] + 1}: rimmerket {{rim {sk}}} har {bokstav} bare én gang")
+                    for n, i in enumerate(idx[1:], start=1):
+                        krav.append((i, idx[:n]))
+    elif _seksjon_type(sec["navn"]) == "verse" or re.match(r"^\[?\s*rap\b", sec["navn"].lower()):
+        n = len(sec["linjer"])
+        for start in range(0, n, 4):
+            gruppe = list(range(start, min(start + 4, n)))
+            for pos in (1, 3):
+                if pos < len(gruppe):
+                    i = gruppe[pos]
+                    krav.append((i, [j for j in gruppe if j != i]))
+    return krav, merkefeil
+
+
+def _rimforslag(data: Data, partner: str, stav: int, brukt: set[str]) -> list[str]:
+    """Vanlige rene rim på partnerordet, samme stavelsestall som ordet som skal byttes først."""
+    out: list[str] = []
+    for vanlige in (True, False):  # vanlige ord først, så resten av ordbanken hvis det er for få
+        _, groups, _ = data._rhymes(partner.lower(), limit=40, vanlige=vanlige)
+        for s in sorted(groups, key=lambda s: (abs(s - stav), s)):
+            for w in groups[s]:
+                if w not in brukt and w not in STOP and w not in out:
+                    out.append(w)
+                if len(out) >= FORSLAG_ANTALL:
+                    return out
+        if len(out) >= 3:
+            break
+    return out
+
+
+def port_tekst(data: Data, rep: dict, funn: list[dict], profil: str = "hoggorm") -> dict:
+    """Ja eller nei før levering: rimkrav, flow (±1 med --streng), refreng, avkorting og klisjeer."""
+    feil: list[dict] = []
+    advarsler: list[dict] = []
+    brukt = {clean(l["sluttord"]) for s in rep["seksjoner"] for l in s["linjer"]}
+    oppfylt = totalt = 0
+    for sec in rep["seksjoner"]:
+        krav, merkefeil = _rimkrav(sec)
+        for m in merkefeil:
+            feil.append({"type": "rimmerke", "melding": m})
+        navn = _seksjon_kort(sec["navn"]) or "tekst"
+        linjer = sec["linjer"]
+        for i, partnere in krav:
+            totalt += 1
+            ln = linjer[i]
+            w = ln["sluttord"]
+            beste, grad = None, -1
+            for j in sorted(partnere, key=lambda j: (j > i, abs(i - j))):
+                p = linjer[j]
+                same = clean(p["sluttord"]) == clean(w)
+                if not same and p["nokkel"] == ln["nokkel"]:
+                    g = 4
+                elif not same and skjevt_key(p["nokkel"]) == skjevt_key(ln["nokkel"]):
+                    g = 3
+                elif not same and assonans(p["nokkel"], ln["nokkel"]) >= ASSONANS_MIN:
+                    g = 2
+                elif same:
+                    g = 1
+                else:
+                    g = 0
+                if g > grad:
+                    beste, grad = j, g
+            p = linjer[beste]
+            pw = p["sluttord"]
+            hvor = f"{navn} linje {i + 1}: «{w}» / «{pw}» (linje {beste + 1})"
+            svak = clean(w) in SVAKE_SLUTTORD or clean(pw) in SVAKE_SLUTTORD
+            if grad == 4 and not svak:
+                oppfylt += 1
+                continue
+            if grad == 3 and profil == "sang" and not svak:
+                oppfylt += 1
+                advarsler.append({"type": "rim", "melding": f"{hvor} er skjevt rim — godtatt i sang, vurder rent rim"})
+                continue
+            if svak:
+                grunn = "trykklett småord bærer rimet"
+                if clean(w) in SVAKE_SLUTTORD and clean(pw) not in SVAKE_SLUTTORD:
+                    mal, bytt_linje, bytt = pw, i, w
+                elif clean(pw) in SVAKE_SLUTTORD and clean(w) not in SVAKE_SLUTTORD:
+                    mal, bytt_linje, bytt = w, beste, pw
+                else:
+                    mal, bytt_linje, bytt = pw, i, w
+            else:
+                grunn = {3: "skjevt rim, ikke rent", 2: f"bare assonans ({round(assonans(p['nokkel'], ln['nokkel']) * 100)} %)",
+                         1: "samme ord", 0: "ikke rim"}[grad]
+                mal, bytt_linje, bytt = pw, i, w
+            forslag = _rimforslag(data, mal, max(data.info(bytt).stav, 1), brukt)
+            melding = f"{hvor} — {grunn}"
+            if forslag:
+                melding += f". Bytt «{bytt}» (linje {bytt_linje + 1}) med et rim på «{mal}»: {', '.join(forslag)}"
+            feil.append({"type": "rim", "melding": melding, "seksjon": navn, "linje": i + 1,
+                         "sluttord": w, "partner": pw, "forslag": forslag})
+    for f in funn:
+        (feil if f["type"] in PORT_TYPER else advarsler).append(f)
+    return {"profil": profil, "godkjent": not feil, "rimkrav": totalt, "rimkrav_oppfylt": oppfylt,
+            "rimandel": round(oppfylt / totalt, 3) if totalt else None, "feil": feil, "advarsler": advarsler}
+
+
+def print_port(port: dict) -> None:
+    andel = f"{round(port['rimandel'] * 100)} %" if port["rimandel"] is not None else "ingen rimkrav"
+    status = "GODKJENT" if port["godkjent"] else f"IKKE GODKJENT — {len(port['feil'])} feil"
+    print(f"Port (streng, {port['profil']}): {status} · rene rim {port['rimkrav_oppfylt']}/{port['rimkrav']} ({andel})")
+    for f in port["feil"]:
         print(f"  [{f['type']}] {f['melding']}")
 
 
@@ -1170,7 +1326,8 @@ def main(argv: list[str] | None = None) -> int:
     modes = p.add_mutually_exclusive_group()
     modes.add_argument("--batch", action="store_true", help="Søk på hvert ord med én innlasting")
     modes.add_argument("--par", action="store_true", help="Sjekk første ord mot hvert av de neste")
-    modes.add_argument("--tekst", type=Path, metavar="FIL", help="Analyser en hel tekst")
+    modes.add_argument("--tekst", type=Path, nargs="+", metavar="FIL",
+                       help="Analyser en hel tekst (flere filer: én innlasting)")
     modes.add_argument("--info", action="store_true", help="Vis lydform, trykk, nøkkel og stavelser")
     modes.add_argument("--krok", action="store_true",
                        help="Krokverksted: hver kandidatlinje i anførselstegn; stavelser, rim, klisjé, brukt før")
@@ -1189,6 +1346,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--profil", choices=("sang", "rap", "hoggorm"), default=None,
                    help="Regler for --sjekk og arkiv for --krok (standard: hoggorm; sang krever ikke rapmerker)")
     p.add_argument("--sjekk", action="store_true", help="Med --tekst: låtsjekk (gjenbruk, gjentakelser, merker, hook, flow, uttale)")
+    p.add_argument("--streng", action="store_true",
+                   help="Med --sjekk: port med ja/nei og returkode 1 (rimkrav, {rim AABB}, flow ±1, erstatningsord)")
     p.add_argument("--fasit", type=Path, action="append",
                    help="Mappe med tidligere låter for --sjekk og --krok (kan gjentas)")
     p.add_argument("--ingen-cache", action="store_true", help="Bygg indeksen uten å lese eller skrive cache")
@@ -1202,6 +1361,8 @@ def main(argv: list[str] | None = None) -> int:
         p.error("--assonans og --skjevt kan ikke brukes sammen")
     if args.sjekk and not args.tekst:
         p.error("--sjekk krever --tekst FIL")
+    if args.streng and not args.sjekk:
+        p.error("--streng krever --sjekk")
     if (args.profil is not None or args.fasit is not None) and not (args.sjekk or args.krok):
         p.error("--profil og --fasit krever --sjekk eller --krok")
     if args.krok and not args.ord:
@@ -1214,11 +1375,13 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     if args.tekst:
-        try:
-            text = args.tekst.read_text(encoding="utf-8")
-        except (OSError, UnicodeError) as e:
-            print(f"Kan ikke lese tekstfila {args.tekst}: {e}", file=sys.stderr)
-            return 2
+        texts = []
+        for fil in args.tekst:
+            try:
+                texts.append((fil, fil.read_text(encoding="utf-8")))
+            except (OSError, UnicodeError) as e:
+                print(f"Kan ikke lese tekstfila {fil}: {e}", file=sys.stderr)
+                return 2
 
     try:
         data = Data(args.wordlist, args.uttale, args.frekvens, args.skrift, not args.ingen_cache, egne=args.egne)
@@ -1228,17 +1391,30 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.tekst:
-        rep = analyse_text(data, text)
-        if args.sjekk:
-            rep["sjekk"] = sjekk_tekst(data, text, fasit, args.profil)
-        if args.json:
-            print(json.dumps(rep, ensure_ascii=False, indent=2))
-        else:
+        reps, kode = [], 0
+        for n, (fil, text) in enumerate(texts):
+            rep = analyse_text(data, text)
+            if args.sjekk:
+                rep["sjekk"] = sjekk_tekst(data, text, fasit, args.profil, streng=args.streng)
+            if args.streng:
+                rep["port"] = port_tekst(data, rep, rep["sjekk"], args.profil)
+                if not rep["port"]["godkjent"]:
+                    kode = 1
+            if args.json:
+                reps.append(dict(rep, fil=str(fil)) if len(texts) > 1 else rep)
+                continue
+            if len(texts) > 1:
+                print(("\n" if n else "") + f"== {fil} ==")
             print_text_report(rep)
             if args.sjekk:
                 print()
                 print_sjekk(rep["sjekk"])
-        return 0
+            if args.streng:
+                print()
+                print_port(rep["port"])
+        if args.json:
+            print(json.dumps(reps if len(texts) > 1 else reps[0], ensure_ascii=False, indent=2))
+        return kode
 
     if args.krok:
         res = krok_analyse(data, args.ord, fasit)

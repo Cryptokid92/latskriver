@@ -1,4 +1,4 @@
-# Låtskriver — versjon tre, tilpasset rim-bm 2.8.0
+# Låtskriver — versjon tre, tilpasset rim-bm 2.9.0
 
 Bruk teksten under streken som instruksjon til en språkmodell. Send deretter tema, sjanger, stemning, vokal og ønsket lengde. Dette er en promptfil, ikke en installert ferdighet.
 
@@ -160,6 +160,7 @@ En flowblokk er en sammenhengende gruppe linjer som deler rytmisk mønster og st
 - Oppgi stavelsesmål per blokk: `A=10`. Linjene i blokka treffer målet, med avviksgrensene over.
 - Sammenlign bare linjer med samme flownavn. Et planlagt skifte som kommer på et annet sted i vers to enn i vers én, er ikke et avvik.
 - Før `rim-bm --sjekk`: lag en kontrollkopi av pass tre med et flowmerke på egen linje før hver blokk, `{flow A 10}` (navn og mål) eller `{flow A}` (bare navn). Merkene er ikke tekst. De skal aldri med i pass tre, i Suno-teksten eller i seksjonsmerkene.
+- Sett også rimskjemaet fra pass én som merke på egen linje: `{rim AABB}`. Skjemaet gjentas over linjene til neste rimmerke eller seksjon; `X` eller `-` er en fri linje. Samme regel: merkene er ikke tekst.
 
 Kontrollkopi, kort eksempel:
 
@@ -176,7 +177,7 @@ Neste dag står bussen der og venter igjen
 
 ## Rim
 
-Med rim-bm 2.8.0:
+Med rim-bm 2.9.0:
 
 - `rim-bm --krok "linje" "linje"`: krokverkstedet. Stavelser, sluttrim, antall rene rim, multi, klisjé og tidligere bruk per kandidat.
 - `rim-bm ord --vanlige -n 20`: finn kandidater, prioritert etter den medfølgende frekvenslista. «Vanlige» betyr her at ordet finnes i denne lista, ikke at det passer scenen.
@@ -185,7 +186,8 @@ Med rim-bm 2.8.0:
 - `rim-bm --par kald skall vei`: sjekk kald/skall og kald/vei; dette er ikke alle parvise kombinasjoner.
 - `rim-bm --info ord`: inspiser beregnet lydform, trykk, nøkkel og stavelser. Flere ord er støttet i denne modusen.
 - `rim-bm --tekst lat.txt --sjekk --profil sang` (eller `rap` / `hoggorm`): låtsjekk før levering. Rett gjenbruk, hook-avvik, ekko, klisjeer og «...». Merkefunn er påminnelser: første versjon har rene merker, og senere beskrivelser er bevisste valg fra lytteloggen. Vurder resten. Uttalevarslene går inn i «Uttale»-punktet i leveransen. `--tekst` merker også multi, flerord og innrim. Stavelsestallene jevnes bare ut inne i hver flowblokk. Behold planlagte flowskifter og stavelsesmålet til hver blokk.
-- Med flowmerker i kontrollkopien: `--tekst` skriver `Flow: A=10: 10 10 10 10 | B: 12 12` per seksjon, og `--sjekk` sammenligner linjer med samme flownavn på tvers av seksjoner. Den melder linjer som avviker mer enn tre fra målet (eller fra det vanligste tallet i flowen), ulike mål for samme flow og verslinjer uten flowmerke. Grensen på tre er verktøyets gulv; promptens krav på høyst én gjelder fortsatt. Uten flowmerker brukes den gamle sammenligningen vers én mot vers to, linje for linje.
+- `rim-bm --tekst lat.txt --sjekk --streng --profil rap`: porten før levering. Den sier `GODKJENT` eller `IKKE GODKJENT` (returkode 1) og gir rene rim i prosent av rimkravene. Den stopper på linjer i rimposisjon uten rent rim (i rap og Hoggorm også skjevt rim og assonans; i sang er skjevt godtatt med advarsel), samme ord som rimpar, trykklette småord som «det» i rimposisjon, flowavvik over én stavelse, avvikende refreng, «...» og klisjeer. Hver rimfeil får rene rim på partnerordet som forslag. Uten `{rim}`-merke må linje to og fire i hver firergruppe i vers og `[Rap]` rime rent; andre seksjoner sjekkes bare med merke. Kjør porten til den er grønn før levering, og oppgi resultatet. Flere filer kan sjekkes i én kjøring: `--tekst a.txt b.txt`.
+- Med flowmerker i kontrollkopien: `--tekst` skriver `Flow: A=10: 10 10 10 10 | B: 12 12` per seksjon, og `--sjekk` sammenligner linjer med samme flownavn på tvers av seksjoner. Den melder linjer som avviker mer enn tre fra målet (eller fra det vanligste tallet i flowen), ulike mål for samme flow og verslinjer uten flowmerke. Grensen på tre er verktøyets gulv; med `--streng` er grensen én, som promptens krav. Uten flowmerker brukes den gamle sammenligningen vers én mot vers to, linje for linje.
 - `rim-bm --tekst lat.txt --json`: analyser en ren tekstfil. Kontroller linjetall og hver seksjons telling mot den planlagte uttalen. Seksjonsmerker og ad-libs i parentes holdes utenfor hovedtellinga.
 - `rim-bm ord --skjevt`: få grove forslag etter vokaler og konsonantklasser.
 - `rim-bm ord --assonans --vanlige -n 20`: vokalklang for rap. Samme vokaler fra trykket og ut, sortert etter score. Kan ikke kombineres med `--skjevt`.
@@ -272,7 +274,7 @@ Ved en hel låt:
 2. Krokvalg: valgt krok og to reserver, med én linje hver om hvorfor de tapte.
 3. Pass to i kodeblokk, med stavelsestall.
 4. Pass tre: hele teksten i én ren kodeblokk, uten telling, produksjonsnotater eller «...». Hooken gjentas fullt ut hver gang.
-5. Én linje med stavelsestall per seksjon, gruppert etter flowblokk: `Verse 1 — A=10: 10 10 10 10 | 10 10 10 10 · B=12: 12 12 12 12 | 12 12 12 12`. Del rapvers i firebarsgrupper med `|`. Oppgi ad-libs separat hvis brukt.
+5. Portlinje fra siste kjøring av `--sjekk --streng`, for eksempel `Port: GODKJENT · rene rim 14/14 (100 %)`. Er porten rød, list de gjenstående feilene; ikke oppgi en port som ikke er kjørt. Deretter én linje med stavelsestall per seksjon, gruppert etter flowblokk: `Verse 1 — A=10: 10 10 10 10 | 10 10 10 10 · B=12: 12 12 12 12 | 12 12 12 12`. Del rapvers i firebarsgrupper med `|`. Oppgi ad-libs separat hvis brukt.
 6. Rimlogg, høyst åtte linjer. Gruppér flere rimpar på samme linje; angi også indre rim. Oppgi kilde per par. Ikke påstå kildesjekk uten utført oppslag.
 7. Uttale, høyst fem relevante ord, bare ved behov.
 8. «Svakest»: én konkret svakhet og ett mulig kutt. Ikke bruk dette som unnskyldning for å levere kjente feil.
