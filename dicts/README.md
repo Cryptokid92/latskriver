@@ -1,4 +1,4 @@
-# rim-bm 2.8.0
+# rim-bm 2.9.0
 
 Tekstbaserte rimkandidater for norsk bokmål. Bygger videre på den innsendte 2.0-pakken. Bruker uttaleregler, eksplisitte unntak og estimert trykkplassering; det er fortsatt ikke en full norsk uttaleordbok eller en lydtest.
 
@@ -38,6 +38,18 @@ Fra 2.7.0 godtas rene versmerker som `[Verse 1]` i alle profiler; første versjo
 Den eksplisitt tillatte skrivemåten `HÅN` gir ikke bokstaveringsvarsel i
 Hoggorm-profilen. Andre ord med store bokstaver vurderes som før, også i egne
 ord. Dette sier ikke hvordan Suno faktisk vil uttale dem.
+
+## Rimport (2.9)
+
+`rim-bm --tekst lat.txt --sjekk --streng --profil rap` gir `GODKJENT` eller
+`IKKE GODKJENT` (returkode 1) og andelen rimkrav med rent treff. Rimkravene settes
+med `{rim AABB}` på egen linje (gjentas over linjene, `X`/`-` er fri linje). Uten
+merke må linje to og fire i hver firergruppe i vers og `[Rap]` rime rent. Porten
+stopper også på skjevt rim og assonans i rap/Hoggorm, samme ord, trykklette
+småord i rimposisjon, flowavvik over én, avvikende refreng, «...» og klisjeer.
+Hver rimfeil får rene rim på partnerordet som forslag. Flere filer kan sjekkes i
+én kjøring: `--tekst a.txt b.txt`. Se `../.claude/skills/skriv-lat/SKILL.md` for
+skrive-løkka som bruker porten.
 
 ## Flowblokker (2.8)
 
@@ -166,7 +178,7 @@ Kjør fra prosjektroten:
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s dicts/tester -v
 ```
 
-156 tester. Fordelingen per testfil står i `../AGENTS.md`. Testene gjelder standardpakken; kontrolltestene for 2.6, 2.6.1, 2.6.2, 2.7 og 2.8 bruker små, midlertidige datasett. Fullsuite-testene oppretter en egen midlertidig indekscache som slettes etter kjøring; de leser eller rydder ikke brukercachen. En brukeruttale kan med vilje gi andre resultater; standardpakken leveres med en tom brukerfil.
+172 tester. Fordelingen per testfil står i `../AGENTS.md`. Testene gjelder standardpakken; kontrolltestene for 2.6, 2.6.1, 2.6.2, 2.7, 2.8 og 2.9 bruker små, midlertidige datasett. Fullsuite-testene oppretter en egen midlertidig indekscache som slettes etter kjøring; de leser eller rydder ikke brukercachen. En brukeruttale kan med vilje gi andre resultater; standardpakken leveres med en tom brukerfil.
 
 `.github/workflows/tests.yml` kjører suiten med medfølgende ordliste på Python 3.10 og 3.14 ved push og pull request. Arbeidsflyten bruker [checkout](https://github.com/actions/checkout) og [setup-python](https://github.com/actions/setup-python). En lokal testkjøring er ikke en bekreftelse på at GitHub-kjøringen er gjennomført.
 

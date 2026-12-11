@@ -1,3 +1,14 @@
+# Endringer fra 2.8.0 til 2.9.0
+
+- Rimport: `--sjekk --streng` gir `GODKJENT` eller `IKKE GODKJENT` med returkode 1, og andelen rimkrav som har rent rim-bm-treff. JSON har `port` (godkjent, rimkrav, rimkrav_oppfylt, rimandel, feil, advarsler).
+- Rimskjemamerke `{rim AABB}` på egen linje, som flowmerkene. Skjemaet gjentas over linjene til neste rimmerke eller seksjon; `X` eller `-` er en fri linje. En bokstav som står alene i en full runde er en merkefeil.
+- Uten rimmerke: i vers og `[Rap]` må linje to og fire i hver firergruppe rime rent på en annen linje i gruppa (dekker AABB, ABAB, ABCB og kjeder). Andre seksjoner har ingen rimkrav uten merke.
+- Porten stopper på manglende rim, skjevt rim og assonans (godtatt med advarsel i sangprofilen), samme ord, trykklette småord i rimposisjon (`det`, `den`, `som` …), flowavvik over én (`FLOW_AVVIK_STRENG`), refrengavvik, «...» og klisjeer. Gjenbruk, gjentakelser, merker, uttale og ad-libs er advarsler.
+- Hver rimfeil får opptil fem rene rim på partnerordet, vanlige ord først og nærmest i stavelsestall, uten ord som allerede er sluttord i låta.
+- `--tekst` tar flere filer og laster indeksen én gang. JSON blir da en liste med `fil` per post; én fil gir samme form som før.
+- Ny ferdighet `.claude/skills/skriv-lat/`: skriv, kjør porten og rett, høyst tre runder, og lever kort.
+- 16 nye tester i `test_v29.py`, til sammen 172.
+
 # Endringer fra 2.7.0 til 2.8.0
 
 Portert fra PR #6 (skrevet mot 2.6) og tilpasset 2.6.2 og 2.7.0.
