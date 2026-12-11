@@ -36,7 +36,7 @@ from dataclasses import asdict, dataclass
 from functools import lru_cache
 from pathlib import Path
 
-VERSION = "2.10.0"
+VERSION = "2.11.0"
 SOURCE_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
@@ -1071,6 +1071,61 @@ def innhold_funn(data: Data, rep: dict) -> list[dict]:
     return funn
 
 
+# Smak fra favorittene i fornoyd/ (Hoggorm-profilen). Tersklene er kalibrert slik at ingen av
+# favorittene gir funn. Alle er advarsler: smak er et kompass, ikke en port.
+PRONOMEN = frozenset("jeg du vi han hun hu de dem dere det den man me eg".split())
+PRONOMEN_MAKS = 0.6     # favorittene: høyst 46 % av linjene i et vers starter med pronomen
+PRONOMEN_LINJER = 8     # bare vers med minst så mange linjer
+TALLORD = frozenset("""to tre fire fem seks sju syv åtte ni ti elleve tolv tretten fjorten femten seksten sytten
+atten nitten tjue tjuefem tretti førti femti seksti sytti åtti nitti hundre hundrede tusen million millioner
+klokka klokken halv kvart minus null""".split())
+EKKO_MAKS = 0.6         # favorittene: høyst 45 % av ad-libs gjentar siste ord
+EKKO_MIN_ADLIBS = 10
+
+
+def _ekko(line: str, sluttord: str) -> bool:
+    """Ad-liben på slutten av linja gjentar sluttordet (eller begynnelsen av det)."""
+    m = re.search(r"\(([^)]*)\)\s*$", line)
+    if not m or not sluttord:
+        return False
+    s = clean(sluttord)
+    for t in TOKEN.findall(m.group(1)):
+        a = clean(t)
+        if a == s or (len(a) >= 3 and len(s) >= 3 and (a.startswith(s) or s.startswith(a))):
+            return True
+    return False
+
+
+def smak_funn(rep: dict) -> list[dict]:
+    """Tre målbare trekk fra favorittene: start med handlingen, tall i versene, ad-libs som svarer."""
+    funn: list[dict] = []
+    add = lambda kind, msg, **x: funn.append({"type": kind, "melding": msg, **x})
+    versl = 0
+    tall = False
+    adlibs = ekko = 0
+    for sec in rep["seksjoner"]:
+        for ln in sec["linjer"]:
+            if ADLIB.search(ln["tekst"]) and re.search(r"\)\s*$", ln["tekst"]):
+                adlibs += 1
+                ekko += _ekko(ln["tekst"], ln["sluttord"])
+        if not _vers_like(sec["navn"]) or not sec["linjer"]:
+            continue
+        navn = _seksjon_kort(sec["navn"]) or "tekst"
+        ord_ = [[clean(t) for t in ln["ord"]] for ln in sec["linjer"]]
+        ord_ = [w for w in ord_ if w]
+        versl += len(ord_)
+        tall = tall or any(t in TALLORD for w in ord_ for t in w) or any(DIGIT.search(ln["tekst"]) for ln in sec["linjer"])
+        pron = [k for k, w in enumerate(ord_, start=1) if w[0] in PRONOMEN]
+        if len(ord_) >= PRONOMEN_LINJER and len(pron) > PRONOMEN_MAKS * len(ord_):
+            add("pronomen", f"{navn}: {len(pron)} av {len(ord_)} linjer begynner med jeg/du/vi/de — "
+                "start flere med handlingen, tingen eller tiden", seksjon=navn)
+    if versl >= PRONOMEN_LINJER and not tall:
+        add("tall", "ingen tall eller klokkeslett i versene — favorittene har alle minst ett")
+    if adlibs >= EKKO_MIN_ADLIBS and ekko > EKKO_MAKS * adlibs:
+        add("ad-libs", f"{ekko} av {adlibs} ad-libs gjentar siste ord — la flere svare, kommentere eller bare låte")
+    return funn
+
+
 # Tillatt avvik fra flowens stavelsestall. Samme romslighet som den gamle vers-mot-vers-sjekken.
 # Med --streng gjelder promptens krav på høyst én (FLOW_AVVIK_STRENG).
 FLOW_AVVIK = 3
@@ -1254,6 +1309,8 @@ def sjekk_tekst(data: Data, text: str, fasit_dirs: list[Path], profil: str = "ho
     if ukjent:
         add("uttale", "ikke i ordbanken eller egne-ord (engelsk/slang?): " + ", ".join(ukjent[:15]))
     funn.extend(innhold_funn(data, rep))
+    if profil == "hoggorm":
+        funn.extend(smak_funn(rep))
     return funn
 
 
@@ -1269,7 +1326,7 @@ def print_sjekk(funn: list[dict]) -> None:
 
 # Trykklette småord som ikke skal bære et rim alene («vite det», «vil det»).
 SVAKE_SLUTTORD = frozenset("det den dem de en et ei er og som at i av om".split())
-# Sjekkfunn som stopper porten. Resten (gjenbruk, gjentakelser, merker, uttale, ad-libs, hale, fyllfrase,
+# Sjekkfunn som stopper porten. Resten (gjenbruk, gjentakelser, merker, uttale, ad-libs, pronomen, tall, hale, fyllfrase,
 # omskriving, likt bilde, abstrakt) er advarsler.
 PORT_TYPER = ("avkorting", "refreng", "flow", "klisjé", "fyll", "rimord", "bilder")
 FORSLAG_ANTALL = 5

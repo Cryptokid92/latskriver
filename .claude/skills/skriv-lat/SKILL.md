@@ -15,7 +15,7 @@ Svar på norsk bokmål.
   Er briefen til Hoggorm, gjelder Hoggorm-profilen nederst i fila.
 - Les `fornoyd/`, `ad-libs.md` og `style-bank.md` hvis de finnes, og lytteloggene nederst i de
   siste låtfilene i `tekster/`. Si kort hvilke som mangler. Ikke kopier formuleringer derfra.
-- `python3 dicts/rim-bm --versjon` skal vise 2.10.0 eller nyere.
+- `python3 dicts/rim-bm --versjon` skal vise 2.11.0 eller nyere.
 
 Profil: `hoggorm` når briefen sier Hoggorm, `rap` for rap/drill, ellers `sang`.
 
@@ -67,7 +67,9 @@ Returkode 0 og `Port (...): GODKJENT` betyr ferdig. Ved `IKKE GODKJENT`:
 - `[refreng]`, `[avkorting]`, `[klisjé]`, `[rimmerke]`: rett som meldingen sier.
 - Les også advarslene under «Sjekk:». De stopper ikke porten, men skal vurderes:
   `[gjentatt]` (samme ord tre ganger i et vers), `[omskriving]` og `[likt bilde]` (nabolinja sier
-  det samme), `[hale]`, `[fyllfrase]`, `[abstrakt]`, gjenbruk og uttale. Hvert vers skal bringe
+  det samme), `[hale]`, `[fyllfrase]`, `[abstrakt]`, gjenbruk og uttale. I Hoggorm også smaken fra
+  favorittene: `[pronomen]` (start flere linjer med handlingen), `[tall]` (minst ett tall i versene)
+  og `[ad-libs]` (for mange ekko av siste ord). Se «Smak fra favorittene» i `Låtskriver.md`. Hvert vers skal bringe
   noe nytt: ny handling, nytt sted eller ny detalj, ikke samme scene fortalt på nytt.
 
 Kjør porten igjen etter hver runde. Er den fortsatt rød etter tre runder, lever likevel og list

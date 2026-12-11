@@ -1,3 +1,16 @@
+# Endringer fra 2.10.0 til 2.11.0
+
+Smaksregler fra favorittene i `fornoyd/` (fire låter), uten å legge låtene eller sitater fra dem i repoet. Sammenligningsgrunnlag: 32 andre tekster i `tekster/` (strofe-klar, strofe-brukt uten favoritten, la-liga, sommer, diverse).
+
+- Låtskriver.md: ny del «Smak fra favorittene» i Hoggorm-profilen (krok som holdning med tittelen først, motpart, kontrastlinje, start med handlingen, tall, ett sårbart øyeblikk, talemål også i rimposisjon, rim som ikke synes, ad-libs som svarer, kort intro og outro, bro med gjentakelse, lange verslinjer). Kroklinjeregelen gjelder nå tittellinja; de andre kroklinjene kan være lengre. Ekko-ad-lib er «høyst cirka en av tre», ikke «en av fem».
+- `--sjekk` i Hoggorm-profilen gir tre advarsler (`smak_funn`), som ikke stopper porten:
+  - `[pronomen]`: over 60 % av linjene i et vers på minst åtte linjer starter med jeg/du/vi/de/det. Favorittene: 26 % av verslinjene, høyst 46 % i ett vers. De andre: 53 %.
+  - `[tall]`: ingen tall eller klokkeslett i versene. Alle fire favorittene har det; 14 av de 32 andre har det ikke.
+  - `[ad-libs]`: over 60 % av ad-libsene gjentar siste ord. Favorittene: 30 % (høyst 45 %). La-liga: 94 %.
+- Kalibrering: ingen favoritt får smaksfunn. Av de 32 andre får 24 minst ett (pronomen 21 vers, tall 14 låter, ekko 6 låter).
+- Målt, ikke endret: ingen av favorittene består `--sjekk --streng`. Rene rim i rimposisjon: 15–67 %. Avvikene er assonans og skjeve rim i ellers sterke linjer, ulike vers- og hooklengder og beskrevne merker. Porten er derfor strengere enn favorittene på rim; det er et bevisst valg fra 2.9 og er ikke endret her.
+- 13 nye tester i `test_v211.py`, til sammen 199.
+
 # Endringer fra 2.9.0 til 2.10.0
 
 Innholdssjekk ved siden av rimporten, etter de svake versa i «Øverste plassen»: rimporten fanget rimene, men ikke fyllinjene, gjentakelsene og de få bildene.
