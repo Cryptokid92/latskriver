@@ -1,6 +1,6 @@
 ---
 name: skriv-lat
-description: Skriv en hel norsk låt fra en kort brief i dette repoet. Claude skriver, kjører rim-bm --sjekk --streng og retter selv til rimporten er grønn, og leverer bare ferdig tekst klar for Suno.
+description: Skriv en hel norsk rap- eller Hoggorm-låt fra en kort brief i dette repoet. Claude skriver, kjører rim-bm --sjekk --streng og retter selv til rimporten er grønn, og leverer bare ferdig tekst klar for Suno. Ikke for sang/pop, bare refreng eller omskriving.
 ---
 
 # Skriv låt: brief → ferdig tekst, uten mellomrunder
@@ -17,7 +17,15 @@ Svar på norsk bokmål.
   siste låtfilene i `tekster/`. Si kort hvilke som mangler. Ikke kopier formuleringer derfra.
 - `python3 dicts/rim-bm --versjon` skal vise 2.11.0 eller nyere.
 
-Profil: `hoggorm` når briefen sier Hoggorm, `rap` for rap/drill, ellers `sang`.
+Profil: `hoggorm` når briefen sier Hoggorm, `rap` for rap/drill.
+
+**Bare hele låter i rap og Hoggorm.** Blindtesten i desember 2026 (`eval/resultater/`) viste at
+løkka hjelper der (8 av 12 par), men gjør sang, blandet, bare refreng og omskriving dårligere
+(1 av 8): porten og bildekravet presser inn for mange ting per linje, og linjene blir tunge å synge.
+Gjelder briefen sang/pop/ballade, en blandet låt med sunget refreng, bare et refreng eller en
+omskriving, følg i stedet `Låtskriver.md` direkte (tre pass eller omskrivingsreglene), kjør
+`rim-bm --tekst ... --sjekk --profil sang` uten `--streng` som informasjon, og hopp over steg 2–4 her.
+Enkle, syngbare linjer går foran en grønn port i sang.
 
 ## 1. Plan (internt, ikke lever den)
 

@@ -19,9 +19,10 @@ python3 dicts/rim-bm --krok "Jeg retter én feil om gangen" "Hodet er klart, jeg
 Profiler: `sang`, `rap`, `hoggorm` (standard). Private låter og referanser følger
 ikke med. Rim og stavelser er tekstbaserte anslag, ikke en lydtest.
 
-Raskest fra 2.9: i Claude Code, be om en låt med ferdigheten
+Raskest fra 2.9: i Claude Code, be om en rap- eller Hoggorm-låt med ferdigheten
 [skriv-lat](.claude/skills/skriv-lat/SKILL.md). Claude skriver, kjører rimporten
-og retter selv til den er grønn, og lagrer teksten i `tekster/utkast/`.
+og retter selv til den er grønn, og lagrer teksten i `tekster/utkast/`. Sang, bare refreng og omskriving går rett
+etter `Låtskriver.md`, med porten bare som informasjon (se blindtesten i `eval/resultater/`).
 
 Arbeidsflyt fra 2.7: kroken velges i et krokverksted med `rim-bm --krok`, og
 låter som er klare for Suno, får en lyttelogg fra [maler/lyttelogg.md](maler/lyttelogg.md).
