@@ -303,7 +303,7 @@ def rapport(navn: str, rader: list[dict], mangler: list[str] | None = None) -> s
             merk.append("skrev vers")
         port = "–" if "port" not in m else ("grønn" if m["port"] else f"rød ({m['port_feil']})")
         ut.append(f"| {r['brief']}-{r['i']} | {'ja' if r['bestatt'] else '**nei**'} | {port} "
-                  f"| {m.get('rene_rim', '–')} | {m['rimandel']} | {m['regelbrudd']} | {', '.join(merk)} |")
+                  f"| {'–' if m.get('rene_rim') is None else m['rene_rim']} | {m['rimandel']} | {m['regelbrudd']} | {', '.join(merk)} |")
     return "\n".join(ut) + "\n"
 
 
