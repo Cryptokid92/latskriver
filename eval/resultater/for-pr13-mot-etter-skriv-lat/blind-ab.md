@@ -30,7 +30,7 @@ Ingen vei tilbake
 Ingen vei tilbake
 ```
 
-Valg: 
+Valg: 2
 
 ## bare-refreng-2
 
@@ -62,7 +62,7 @@ Du får bake din egen kake
 Ingen vei tilbake
 ```
 
-Valg: 
+Valg: 1
 
 ## blandet-bryllup-1
 
@@ -193,7 +193,7 @@ Skål for den du var
 Det er alt jeg har
 ```
 
-Valg: 
+Valg: 1
 
 ## blandet-bryllup-2
 
@@ -329,7 +329,7 @@ Bordkortet ditt ligger i lomma mi
 jeg ringer deg på tirsdag klokka ti
 ```
 
-Valg: 
+Valg: 2
 
 ## hoggorm-ferja-1
 
@@ -477,7 +477,7 @@ Kjølvannet peker hjem (yeah)
 Kjølvannet peker hjem (hjem)
 ```
 
-Valg: 
+Valg: 1
 
 ## hoggorm-ferja-2
 
@@ -625,7 +625,7 @@ Ferja går alltid tilbake (tilbake)
 Hoggorm (shh)
 ```
 
-Valg: 
+Valg: 2
 
 ## hoggorm-havna-1
 
@@ -793,7 +793,7 @@ Minus ti på Havna (Havna)
 Vi står der vi står (mmm)
 ```
 
-Valg: 
+Valg: 2
 
 ## hoggorm-havna-2
 
@@ -958,7 +958,7 @@ Ingen går alene hjem
 Hånda på skuldra (yeah)
 ```
 
-Valg: 
+Valg: 2
 
 ## hoggorm-lystlunden-1
 
@@ -1124,7 +1124,7 @@ Ta en til, det er på meg (ey)
 Fem tusen borte på et kvarter (haha)
 ```
 
-Valg: 
+Valg: 2
 
 ## hoggorm-lystlunden-2
 
@@ -1294,7 +1294,7 @@ Alt går på meg i kveld (yeah)
 Og jeg ler av meg selv (haha)
 ```
 
-Valg: 
+Valg: 2
 
 ## hoggorm-svarer-ikke-1
 
@@ -1461,7 +1461,7 @@ No more favours, ikke no mer (nei)
 Ringer bare når det brenner (shh)
 ```
 
-Valg: 
+Valg: 1
 
 ## hoggorm-svarer-ikke-2
 
@@ -1627,7 +1627,7 @@ Lar den ringe på bordet (ring)
 Not today, not tomorrow (shh)
 ```
 
-Valg: 
+Valg: 2
 
 ## omskriv-vers-to-1
 
@@ -1711,7 +1711,7 @@ Gå hvis du må
 Men ikke si at du er trøtt
 ```
 
-Valg: 
+Valg: 2
 
 ## omskriv-vers-to-2
 
@@ -1795,7 +1795,7 @@ Gå hvis du må
 Men ikke si at du er trøtt
 ```
 
-Valg: 
+Valg: 2
 
 ## pop-lyset-1
 
@@ -1933,7 +1933,7 @@ Jeg lar lyset stå og går
 Du får slukke det selv
 ```
 
-Valg: 
+Valg: 1
 
 ## pop-lyset-2
 
@@ -2029,7 +2029,7 @@ Jeg lar lyset stå og går
 Det er det eneste du får
 ```
 
-Valg: 
+Valg: 1
 
 ## rap-nattbuss-1
 
@@ -2164,7 +2164,7 @@ Blokka ligger fremme
 Vekk meg når vi er hjemme
 ```
 
-Valg: 
+Valg: 1
 
 ## rap-nattbuss-2
 
@@ -2298,7 +2298,7 @@ Lønna går før jeg er hjemme
 Snart
 ```
 
-Valg: 
+Valg: 2
 
 ## rap-skryt-1
 
@@ -2426,7 +2426,7 @@ Konge til bussen går
 Den går bare to ganger om dagen
 ```
 
-Valg: 
+Valg: 1
 
 ## rap-skryt-2
 
@@ -2554,4 +2554,4 @@ Kjendis på bensinstasjonen
 (Autograf? Spør i kassa)
 ```
 
-Valg: 
+Valg: 1
