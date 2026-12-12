@@ -6,12 +6,16 @@ som prompten faktisk gir. Ingen API-nøkkel trengs.
 
 ## Slik virker det
 
-1. **Faste briefer** (`briefer.json`): ti bestillinger som dekker sang, rap,
-   Hoggorm, refreng først, pre-refreng, blandet, norsk/engelsk, bare refreng og
+1. **Faste briefer** (`briefer.json`): ti bestillinger. Fire er til Hoggorm
+   (refreng først, engelsk i kroken, fest og alvor), siden det er det verktøyet
+   brukes mest til. Resten dekker sang, rap, pre-refreng, blandet, bare refreng og
    omskriving med låste linjer. Hver versjon skriver to tekster per brief.
 2. **Tall fra rim-bm:** sangteksten (pass tre) hentes ut av svaret og kjøres
-   gjennom `rim-bm --tekst --sjekk --json`. Vi måler rimandel, multi og innrim,
-   regelbrudd, uttalefunn og nynorskord. Harde krav (ingen «...», ingen tall i
+   gjennom `rim-bm --tekst --sjekk --streng --json`. Vi måler om rimporten er
+   grønn, andel rene rim i rimposisjon, verslinjer med noe konkret,
+   innholdsfeil (fyll, gratisrim, bilder), smaksvarsler i Hoggorm, rimandel,
+   multi og innrim, regelbrudd, uttalefunn og nynorskord. Begge versjonene
+   måles med dagens rim-bm, så tallene er sammenlignbare. Harde krav (ingen «...», ingen tall i
    linjene, ingen nynorsk, låste linjer bevart, ingen vers når bare refrenget er
    bestilt) gir *bestått* eller *ikke bestått*.
 3. **Din blindtest:** gammel og ny tekst for samme bestilling står side om side
@@ -44,6 +48,18 @@ python3 eval/evaluer.py stemmer v2.6 v2.7
 
 Resultatene ligger i `eval/resultater/`. Commit dem, så har du historikken.
 Når en versjon først er målt, trenger du bare å lage tekster til den nye.
+
+## Før og etter en arbeidsflyt
+
+Det som skal sammenlignes er det du faktisk bruker. For å måle om rimporten og
+`skriv-lat` (PR 13–15) gjorde tekstene bedre:
+
+- **Før:** prompten slik den var før PR 13 (`git show 0933178:Låtskriver.md`),
+  med rim-bm 2.8.0 fra samme commit.
+- **Etter:** ferdigheten `.claude/skills/skriv-lat/` på main, med port og rettesløyfe.
+
+Hver tekst skrives i en ny samtale som bare kjenner sin egen versjon og briefen.
+Skriv i `meta.json` (`--modell`) hvilken modell som ble brukt.
 
 ## Lese resultatet
 
