@@ -86,6 +86,15 @@ class Metrikker(unittest.TestCase):
         self.assertEqual(m["nynorsk"], 0)
         self.assertTrue(ev.bestatt(m))
 
+    def test_port_og_innhold(self):
+        m = ev.metrikker(self.rapport, SANG, {})
+        # lyd/tid er ikke rent rim, så porten er rød; pass/vindusglass holder.
+        self.assertFalse(m["port"])
+        self.assertGreaterEqual(m["port_feil"], 1)
+        self.assertEqual(m["rene_rim"], 0.5)
+        self.assertIsNotNone(m["bildeandel"])
+        self.assertEqual(m["smaksvarsler"], 0)  # smaksvarslene gjelder bare Hoggorm
+
     def test_laste_linjer_og_ingen_vers(self):
         brief = {"laste_linjer": ["Gå hvis du må", "En linje som mangler"], "ingen_vers": True,
                  "fjernes": ["Og regnet tegner striper på det skitne vindusglass"]}
