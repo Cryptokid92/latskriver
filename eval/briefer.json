@@ -10,14 +10,14 @@
     "brief": "Norsk fest-rap, mannlig vokal, nittito BPM. En lokal skrytepave som også kan le av seg selv. To vers på seksten bars og en kort hook."
   },
   {
-    "id": "ballade-baten",
-    "profil": "sang",
-    "brief": "Akustisk ballade, mannlig vokal, sytti BPM. Far og sønn pusser opp en gammel trebåt den siste sommeren før sønnen flytter. Form A med pre-refreng."
+    "id": "hoggorm-ferja",
+    "profil": "hoggorm",
+    "brief": "Til Hoggorm. Melodisk drill, hundre og førti BPM, refrenget først. Sommernatt på Bastø-ferja: han ser Horten bli mindre bak seg og vet at han kommer tilbake."
   },
   {
-    "id": "pop-refreng-forst",
-    "profil": "sang",
-    "brief": "Energisk pop, hundre og tjue BPM, form B med refrenget først. Første dag av sommerferien i en liten kystby."
+    "id": "hoggorm-svarer-ikke",
+    "profil": "hoggorm",
+    "brief": "Til Hoggorm. Mørk R&B-drill, nittito BPM, engelske ord i kroken. Han har sluttet å svare folk som bare ringer når de trenger noe."
   },
   {
     "id": "rap-nattbuss",
@@ -60,8 +60,8 @@
     "ingen_vers": true
   },
   {
-    "id": "pop-norsk-engelsk",
-    "profil": "sang",
-    "brief": "Norsk pop med noen engelske ord i kroken, hundre og ti BPM. Forelskelse på en sommerfestival som ender når festivalen stenger."
+    "id": "hoggorm-lystlunden",
+    "profil": "hoggorm",
+    "brief": "Til Hoggorm. Fest-drill, hundre og førti BPM. Fredag i Lystlunden: gjengen er samlet, han har spandert på alle og ler av hvor fort pengene gikk."
   }
 ]

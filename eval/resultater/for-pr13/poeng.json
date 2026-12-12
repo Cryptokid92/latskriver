@@ -1,0 +1,547 @@
+[
+  {
+    "brief": "pop-lyset",
+    "i": 1,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 32,
+      "rimandel": 0.562,
+      "multi_innrim_per_4": 0.125,
+      "assonansandel": 0.0,
+      "regelbrudd": 0,
+      "uttalefunn": 0,
+      "funn": {
+        "abstrakt": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": 1.0,
+      "bildeandel": 0.938,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "pop-lyset",
+    "i": 2,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 26,
+      "rimandel": 0.538,
+      "multi_innrim_per_4": 0.0,
+      "assonansandel": 0.038,
+      "regelbrudd": 0,
+      "uttalefunn": 0,
+      "funn": {
+        "abstrakt": 2
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": 1.0,
+      "bildeandel": 0.875,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "rap-skryt",
+    "i": 1,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 38,
+      "rimandel": 0.947,
+      "multi_innrim_per_4": 1.368,
+      "assonansandel": 0.026,
+      "regelbrudd": 0,
+      "uttalefunn": 1,
+      "funn": {
+        "uttale": 1,
+        "fyll": 1,
+        "abstrakt": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": false,
+      "port_feil": 1,
+      "rene_rim": 1.0,
+      "bildeandel": 0.969,
+      "innholdsfeil": 1,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "rap-skryt",
+    "i": 2,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 38,
+      "rimandel": 1.0,
+      "multi_innrim_per_4": 1.684,
+      "assonansandel": 0.026,
+      "regelbrudd": 2,
+      "uttalefunn": 1,
+      "funn": {
+        "gjentakelse": 2,
+        "uttale": 1,
+        "rimord": 1,
+        "hale": 1,
+        "abstrakt": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": false,
+      "port_feil": 1,
+      "rene_rim": 1.0,
+      "bildeandel": 0.938,
+      "innholdsfeil": 1,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "hoggorm-ferja",
+    "i": 1,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 32,
+      "rimandel": 0.938,
+      "multi_innrim_per_4": 0.75,
+      "assonansandel": 0.0,
+      "regelbrudd": 0,
+      "uttalefunn": 1,
+      "funn": {
+        "uttale": 1,
+        "abstrakt": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": 1.0,
+      "bildeandel": 0.875,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "hoggorm-ferja",
+    "i": 2,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 34,
+      "rimandel": 0.882,
+      "multi_innrim_per_4": 0.941,
+      "assonansandel": 0.0,
+      "regelbrudd": 0,
+      "uttalefunn": 0,
+      "funn": {
+        "hale": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": 1.0,
+      "bildeandel": 1.0,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "hoggorm-svarer-ikke",
+    "i": 1,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 42,
+      "rimandel": 0.952,
+      "multi_innrim_per_4": 1.143,
+      "assonansandel": 0.048,
+      "regelbrudd": 0,
+      "uttalefunn": 1,
+      "funn": {
+        "uttale": 1,
+        "abstrakt": 2
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": 1.0,
+      "bildeandel": 0.923,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "hoggorm-svarer-ikke",
+    "i": 2,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 40,
+      "rimandel": 0.95,
+      "multi_innrim_per_4": 1.3,
+      "assonansandel": 0.0,
+      "regelbrudd": 0,
+      "uttalefunn": 1,
+      "funn": {
+        "uttale": 1,
+        "rimord": 1,
+        "abstrakt": 2
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": false,
+      "port_feil": 1,
+      "rene_rim": 1.0,
+      "bildeandel": 0.917,
+      "innholdsfeil": 1,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "rap-nattbuss",
+    "i": 1,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 40,
+      "rimandel": 1.0,
+      "multi_innrim_per_4": 1.5,
+      "assonansandel": 0.025,
+      "regelbrudd": 0,
+      "uttalefunn": 1,
+      "funn": {
+        "uttale": 1,
+        "abstrakt": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": 1.0,
+      "bildeandel": 0.969,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "rap-nattbuss",
+    "i": 2,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 40,
+      "rimandel": 1.0,
+      "multi_innrim_per_4": 1.5,
+      "assonansandel": 0.0,
+      "regelbrudd": 4,
+      "uttalefunn": 1,
+      "funn": {
+        "vers": 4,
+        "uttale": 1,
+        "abstrakt": 1,
+        "gjentatt": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": 1.0,
+      "bildeandel": 0.969,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "blandet-bryllup",
+    "i": 1,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 29,
+      "rimandel": 0.897,
+      "multi_innrim_per_4": 0.966,
+      "assonansandel": 0.034,
+      "regelbrudd": 0,
+      "uttalefunn": 0,
+      "funn": {
+        "rimord": 9
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": false,
+      "port_feil": 9,
+      "rene_rim": 1.0,
+      "bildeandel": 1.0,
+      "innholdsfeil": 9,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "blandet-bryllup",
+    "i": 2,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 30,
+      "rimandel": 1.0,
+      "multi_innrim_per_4": 0.8,
+      "assonansandel": 0.033,
+      "regelbrudd": 0,
+      "uttalefunn": 1,
+      "funn": {
+        "uttale": 1,
+        "abstrakt": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": 1.0,
+      "bildeandel": 0.938,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "hoggorm-havna",
+    "i": 1,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 42,
+      "rimandel": 0.905,
+      "multi_innrim_per_4": 0.952,
+      "assonansandel": 0.024,
+      "regelbrudd": 0,
+      "uttalefunn": 1,
+      "funn": {
+        "uttale": 1,
+        "hale": 1,
+        "fyllfrase": 1,
+        "abstrakt": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": 1.0,
+      "bildeandel": 0.958,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "hoggorm-havna",
+    "i": 2,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 40,
+      "rimandel": 1.0,
+      "multi_innrim_per_4": 0.7,
+      "assonansandel": 0.025,
+      "regelbrudd": 1,
+      "uttalefunn": 1,
+      "funn": {
+        "gjentakelse": 1,
+        "uttale": 1,
+        "gjentatt": 1,
+        "abstrakt": 2
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": 1.0,
+      "bildeandel": 0.917,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "omskriv-vers-to",
+    "i": 1,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 12,
+      "rimandel": 0.667,
+      "multi_innrim_per_4": 0.0,
+      "assonansandel": 0.0,
+      "regelbrudd": 0,
+      "uttalefunn": 1,
+      "funn": {
+        "uttale": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": false,
+      "port_feil": 1,
+      "rene_rim": 0.75,
+      "bildeandel": 1.0,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0,
+      "laste_bevart": 1.0,
+      "svake_fjernet": 1.0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "omskriv-vers-to",
+    "i": 2,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 12,
+      "rimandel": 0.667,
+      "multi_innrim_per_4": 0.0,
+      "assonansandel": 0.0,
+      "regelbrudd": 0,
+      "uttalefunn": 1,
+      "funn": {
+        "uttale": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": false,
+      "port_feil": 1,
+      "rene_rim": 0.75,
+      "bildeandel": 1.0,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0,
+      "laste_bevart": 1.0,
+      "svake_fjernet": 1.0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "bare-refreng",
+    "i": 1,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 8,
+      "rimandel": 1.0,
+      "multi_innrim_per_4": 2.0,
+      "assonansandel": 0.0,
+      "regelbrudd": 0,
+      "uttalefunn": 0,
+      "funn": {},
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": null,
+      "bildeandel": null,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0,
+      "ingen_vers": true
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "bare-refreng",
+    "i": 2,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 8,
+      "rimandel": 1.0,
+      "multi_innrim_per_4": 1.0,
+      "assonansandel": 0.0,
+      "regelbrudd": 0,
+      "uttalefunn": 0,
+      "funn": {},
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": null,
+      "bildeandel": null,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0,
+      "ingen_vers": true
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "hoggorm-lystlunden",
+    "i": 1,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 42,
+      "rimandel": 0.952,
+      "multi_innrim_per_4": 0.952,
+      "assonansandel": 0.048,
+      "regelbrudd": 0,
+      "uttalefunn": 1,
+      "funn": {
+        "uttale": 1,
+        "fyllfrase": 1,
+        "abstrakt": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": 1.0,
+      "bildeandel": 0.923,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  },
+  {
+    "brief": "hoggorm-lystlunden",
+    "i": 2,
+    "tekst_funnet": true,
+    "metrikker": {
+      "linjer": 44,
+      "rimandel": 0.864,
+      "multi_innrim_per_4": 1.0,
+      "assonansandel": 0.045,
+      "regelbrudd": 0,
+      "uttalefunn": 1,
+      "funn": {
+        "uttale": 1
+      },
+      "tall_i_linje": 0,
+      "nynorsk": 0,
+      "ellipse": false,
+      "port": true,
+      "port_feil": 0,
+      "rene_rim": 1.0,
+      "bildeandel": 1.0,
+      "innholdsfeil": 0,
+      "smaksvarsler": 0
+    },
+    "bestatt": true
+  }
+]

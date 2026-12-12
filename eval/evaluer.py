@@ -33,6 +33,10 @@ RESULTATER = EVAL / "resultater"
 # Funn fra rim-bm --sjekk som teller som regelbrudd. Uttale og merker er
 # veiledende og varierer med profil, så de rapporteres hver for seg.
 BRUDD = {"gjentakelse", "vers", "refreng", "avkorting", "gjenbruk", "ekko"}
+# Porten (--streng) fra 2.9–2.11: innholdsfeil som stopper den, og smaksvarsler
+# som bare Hoggorm-profilen gir. Begge versjonene måles likt med dagens rim-bm.
+INNHOLD = ("fyll", "rimord", "bilder")
+SMAK = ("pronomen", "tall", "ad-libs")
 # «ho» og «me» finnes også i bokmålstalemål, så de er ikke med.
 NYNORSK = {"ikkje", "eg", "kva", "korleis", "berre", "heime", "kvifor", "noko", "dykk",
            "frå", "eit", "ein", "mykje", "saman", "fekk"}
@@ -91,12 +95,13 @@ def kjor_rim_bm(tekst: str, profil: str) -> dict:
         sti = f.name
     try:
         res = subprocess.run(
-            [sys.executable, str(RIM_BM), "--tekst", sti, "--sjekk", "--profil", profil, "--json"],
+            [sys.executable, str(RIM_BM), "--tekst", sti, "--sjekk", "--streng", "--profil", profil, "--json"],
             capture_output=True, text=True, encoding="utf-8", cwd=ROOT,
         )
     finally:
         os.unlink(sti)
-    if res.returncode != 0:
+    # Returkode 1 betyr at porten er rød; rapporten er like fullstendig.
+    if res.returncode not in (0, 1) or not res.stdout.strip():
         raise RuntimeError(f"rim-bm feilet: {res.stderr.strip()}")
     return json.loads(res.stdout)
 
@@ -126,6 +131,11 @@ def metrikker(rapport: dict, tekst: str, brief: dict) -> dict:
     for f in rapport.get("sjekk", []):
         funn[f["type"]] = funn.get(f["type"], 0) + 1
 
+    port = rapport.get("port") or {}
+    portfunn: dict[str, int] = {}
+    for f in port.get("feil", []) + port.get("advarsler", []):
+        portfunn[f["type"]] = portfunn.get(f["type"], 0) + 1
+
     ord_ = [w.lower() for w in ORD.findall(tekst)]
     m = {
         "linjer": linjer,
@@ -138,6 +148,12 @@ def metrikker(rapport: dict, tekst: str, brief: dict) -> dict:
         "tall_i_linje": sum("Tall i linja" in w for w in rapport.get("advarsler", [])),
         "nynorsk": sum(w in NYNORSK for w in ord_),
         "ellipse": bool(re.search(r"\.\.\.|…|\bosv\b", tekst)),
+        "port": bool(port.get("godkjent")),
+        "port_feil": len(port.get("feil", [])),
+        "rene_rim": round(port["rimkrav_oppfylt"] / port["rimkrav"], 3) if port.get("rimkrav") else None,
+        "bildeandel": round(port["bildelinjer"] / port["verslinjer"], 3) if port.get("verslinjer") else None,
+        "innholdsfeil": sum(portfunn.get(t, 0) for t in INNHOLD),
+        "smaksvarsler": sum(portfunn.get(t, 0) for t in SMAK),
     }
     linjesett = {_norm(l) for l in tekst.splitlines()}
     if brief.get("laste_linjer"):
@@ -235,6 +251,11 @@ def poeng(args) -> None:
 # ---------------------------------------------------------------- rapport
 
 TALL = [  # (nøkkel, visningsnavn, høyere er bedre)
+    ("port", "Besto rimporten (--streng)", True),
+    ("rene_rim", "Rene rim i rimposisjon", True),
+    ("bildeandel", "Verslinjer med noe konkret", True),
+    ("innholdsfeil", "Innholdsfeil (fyll, gratisrim, bilder)", False),
+    ("smaksvarsler", "Smaksvarsler (Hoggorm)", False),
     ("rimandel", "Rimandel", True),
     ("multi_innrim_per_4", "Multi/innrim per 4 linjer", True),
     ("regelbrudd", "Regelbrudd (rim-bm)", False),
@@ -248,7 +269,7 @@ def sammendrag(rader: list[dict]) -> dict:
     s = {"tekster": len(rader), "uten_tekst": len(rader) - len(ok),
          "bestatt": sum(bool(r.get("bestatt")) for r in ok)}
     for k, _, _ in TALL:
-        verdier = [r["metrikker"][k] for r in ok]
+        verdier = [float(r["metrikker"][k]) for r in ok if r["metrikker"].get(k) is not None]
         s[k] = round(statistics.mean(verdier), 3) if verdier else None
     return s
 
@@ -262,10 +283,11 @@ def rapport(navn: str, rader: list[dict], mangler: list[str] | None = None) -> s
     ut += ["| Mål | Verdi |", "|---|---|"]
     for k, vis, _ in TALL:
         ut.append(f"| {vis} | {s[k]} |")
-    ut += ["", "## Per tekst", "", "| Tekst | Bestått | Rimandel | Brudd | Merknad |", "|---|---|---|---|---|"]
+    ut += ["", "## Per tekst", "",
+           "| Tekst | Bestått | Port | Rene rim | Rimandel | Brudd | Merknad |", "|---|---|---|---|---|---|---|"]
     for r in sorted(rader, key=lambda r: (r["brief"], r["i"])):
         if not r.get("tekst_funnet"):
-            ut.append(f"| {r['brief']}-{r['i']} | – | – | – | fant ingen sangtekst |")
+            ut.append(f"| {r['brief']}-{r['i']} | – | – | – | – | – | fant ingen sangtekst |")
             continue
         m = r["metrikker"]
         merk = []
@@ -279,8 +301,9 @@ def rapport(navn: str, rader: list[dict], mangler: list[str] | None = None) -> s
             merk.append(f"låste linjer bevart {m['laste_bevart']}")
         if m.get("ingen_vers") is False:
             merk.append("skrev vers")
-        ut.append(f"| {r['brief']}-{r['i']} | {'ja' if r['bestatt'] else '**nei**'} | {m['rimandel']} "
-                  f"| {m['regelbrudd']} | {', '.join(merk)} |")
+        port = "–" if "port" not in m else ("grønn" if m["port"] else f"rød ({m['port_feil']})")
+        ut.append(f"| {r['brief']}-{r['i']} | {'ja' if r['bestatt'] else '**nei**'} | {port} "
+                  f"| {'–' if m.get('rene_rim') is None else m['rene_rim']} | {m['rimandel']} | {m['regelbrudd']} | {', '.join(merk)} |")
     return "\n".join(ut) + "\n"
 
 

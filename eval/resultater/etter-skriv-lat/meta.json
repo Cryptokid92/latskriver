@@ -1,0 +1,8 @@
+{
+  "navn": "etter-skriv-lat",
+  "prompt": ".claude/skills/skriv-lat + Låtskriver.md @ a919565, rim-bm 2.11.0",
+  "prompt_sha256": "3682f5501a5f",
+  "n": 2,
+  "dato": "2026-12-12",
+  "modell": "claude-opus-5-5"
+}
