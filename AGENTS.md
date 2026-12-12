@@ -94,6 +94,10 @@ kontrollprofiler og avgrenset omskriving med låste linjer.
   er advarsler i Hoggorm-profilen (`pronomen`, `tall`, `ad-libs`), kalibrert slik at
   ingen favoritt får funn. Ingen favoritt består `--streng` på rim (15–67 % rene);
   porten er bevisst ikke løsnet.
+- Før/etter-måling (2026-12-12, PR 16): Låtskriver fra 0933178 mot `skriv-lat` på main, 10 briefer
+  × 2, hver tekst i en fersk økt, Nikolais blindtest. Samlet før 11, etter 9. Hoggorm og rap: etter
+  8 av 12. Sang, blandet, bare refreng og omskriving: før 7 av 8; løkka gjorde linjene tunge.
+  Derfor gjelder `skriv-lat` og grønn port bare hele låter i rap og Hoggorm; i sang er porten info.
 - Ferdigheten `.claude/skills/skriv-lat/` kjører skriv → port → rett (høyst
   tre runder) i Claude Code, uten API-nøkkel, og lagrer i `tekster/utkast/`.
 
