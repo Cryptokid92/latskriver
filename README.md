@@ -64,3 +64,48 @@ Bruk en ny mappe per runde. Python stokker og nummererer skissene, lagrer
 valget og gir feilkode hvis en valgt linje mangler i ren sangtekst. Kontrollen
 ser etter minst én forekomst uansett plassering. Python skriver ingen tekst
 og bedømmer ikke kvaliteten. Mappa .latduell/ er ignorert av Git.
+
+## Studio med melodiskisser og lytting
+
+I Claude Code kan du prøve
+
+```text
+/studio Hoggorm, 100 BPM. Han skryter av at hele byen kjenner ham. Så kommer regninga.
+```
+
+[Studio](.claude/skills/studio/SKILL.md) utvider Låtduell med sceneplan,
+energikurve, 30 kroker, 30 punchlines for rap, tekstkritikk og tre melodivarianter.
+Agentene gjør det kreative arbeidet. Det krever flere modellkall og tilgang
+til underagenter. Python lager enkle sinustoner og behandler lyd lokalt.
+Ingen automatisk Suno-integrasjon. Du kan prøve melodiverktøyet alene:
+
+```bash
+python3 eval/studio.py melodi 100 '60 62 64 - . 62 60 - 67 - 65 64 62 - . .' motiv.wav
+```
+
+Hvert felt er en åttendedel. Bruk MIDI-tonenummer 36–96, punktum for pause
+og bindestrek for å holde forrige tone. 60 er midtre C. Velg en ny fil per variant.
+
+Etter at du har lyttet, bruk FFmpeg på PATH og NumPy i Python-miljøet.
+Oppgi ren tekst med seksjonsmerker og en unik ID per versjon.
+
+```bash
+python3 eval/studio.py lytt Hoggorm havna-v1 havna.mp3 havna.txt favoritt "Pausen før siste linje sitter"
+python3 eval/studio.py lytt Hoggorm havna-v2 havna2.wav havna.txt forkastet "For tett refreng"
+python3 eval/studio.py profil Hoggorm
+```
+
+Under .studio/ARTIST/ ligger brukerens godkjente univers.md og lytting/ med
+én JSON-fil per vurdering. Git ignorerer mappa. Lyd og tekst kopieres ikke.
+Bruk profilnavnene sang eller rap hvis du ikke har valgt artist. Profilen
+viser gruppemedianer og notater. Flere versjoner av samme låt teller hver
+for seg. Små forskjeller kan skyldes tilfeldigheter eller produksjonen.
+
+Analysen bruker de første ti minuttene av miksen. Energi er gjennomsnittlig
+RMS i åtte like tidsrom relativt til sterkeste 20 ms. Lavt nivå er andelen
+vinduer under 5 % av toppen. BPM er et grovt anslag fra gjentatte
+nivåøkninger og kan treffe halv eller dobbel puls. Tonespennet måler
+10.–90. persentil av anslåtte periodiske toner i hele miksen. Instrumenter
+kan dominere. Manglende anslag holdes utenfor medianen. Linjer før hook
+telles i teksten, uten tidsjustering mot lyd. Bare lytteren vurderer uttale
+og hva som sitter igjen.
