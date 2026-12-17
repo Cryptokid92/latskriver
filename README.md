@@ -109,3 +109,36 @@ nivåøkninger og kan treffe halv eller dobbel puls. Tonespennet måler
 kan dominere. Manglende anslag holdes utenfor medianen. Linjer før hook
 telles i teksten, uten tidsjustering mot lyd. Bare lytteren vurderer uttale
 og hva som sitter igjen.
+
+## Lokal webapp
+
+Kjør `python3 web/server.py` fra prosjektroten og åpne
+[Studio på denne maskinen](http://127.0.0.1:8765). Avslutt med Ctrl+C.
+Sett STUDIO_PORT hvis porten er opptatt. Bruk en moderne nettleser med
+Ogg Opus. For lydimport trenger du NumPy og FFmpeg med libopus.
+
+1. Under **Skriv låt** lagrer du tekstversjoner og sjekker rim og stavelser.
+   Marker en frase og velg «Til gullinjer». Uttaleordboka lager en separat
+   fremføringskopi uten å endre originalen. **Låtduell** stokker tre innlimte
+   skisser og sender vinneren til redigering. Bruk /latduell for agentene
+   og kontroll av låste linjer.
+2. **Melodiverksted** lager WAV-filer. **Lydbibliotek** importerer egne
+   lydfiler på minst 1 sekund og inntil 100 MiB, maks de første 10 minuttene. Velg
+   artist, stil og eventuell lagret tekst før import. Hele utvalget får samme
+   metadata. Behold originalene. Appen lagrer bare avspillingskopier med
+   FFmpeg loudnorm mot −16 LUFS. Ulike mikser kan fortsatt oppleves ulikt.
+3. I **Blindtest** velger du to klipp og stemmer etter å ha hørt begge.
+   Navnene skjules, men forskjeller i lengde kan røpe klippet. For
+   hukommelsestest bruker du tre egne refrengklipp med koblede tekster.
+   Bli i visningen i fem minutter og sammenlign det du husker med tekstene
+   i **Smaksanalyse**. Du vurderer treffene selv.
+4. **Artist-DNA** kombinerer egne artistnotater, favorittstiler og to
+   klipp til en bestilling du kan kopiere til Claude Code. Les gjennom før
+   deling. Appen kaller ingen språkmodell eller Suno-tjeneste. **Album**
+   lagrer sporlisten som redigerbar tekst.
+
+Prosjekt, stemmer og lydkopier lagres i .studio/web/ utenfor Git. Ta kopi av
+hele mappa for sikkerhetskopi. Appen bruker egen prosjektfil, adskilt fra
+kommandolinjens lytteprofiler. Prosjektfilen kan være opptil 8 MiB utenom lyd.
+Kjør kun lokalt på en maskin du stoler på. Andre lokale prosesser kan nå
+serveren uten passord. Ikke videresend porten.
