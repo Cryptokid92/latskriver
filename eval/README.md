@@ -70,3 +70,18 @@ Skriv i `meta.json` (`--modell`) hvilken modell som ble brukt.
 - Svarene varierer fra gang til gang. Derfor er det to tekster per brief.
 
 Tester: `python3 -m unittest discover -s eval`.
+
+## Blindtest av Låtduell
+
+Bruk samme modell og ferske økter for begge arbeidsflytene. Sammenlign
+dagens profilvalg mot /latduell med automatisk skissevalg. Bruk de åtte
+hel-låtbriefene i briefer.json. Bare refreng og omskriving ligger utenfor
+eksperimentet. Behold disse som kontroller i standardrapporten og hold dem
+utenfor opptellingen for Låtduell. Følg ny, poeng, sammenlign og stemmer
+som over. Vurder bare ferdige tekster, uten vinnerbokstav eller rapport.
+
+To tekster per brief gir 16 relevante par per runde. Kjør tre uavhengige
+runder med ulike versjonsnavn for 48 par. Foreslått mål før standardbytte
+er minst 34 av 48 brukerstemmer for Låtduell (over 70 prosent). Tell uavgjort
+som null seire og rapporter resultat per profil så en tilbakegang i sang
+blir synlig. Gjentatte briefer begrenser hvor bredt resultatet gjelder.
