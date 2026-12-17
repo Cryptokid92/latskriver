@@ -36,3 +36,31 @@ Testene kjøres fra prosjektroten med
 
 Datakilder og deres lisenser står i [datadokumentasjonen](dicts/README.md#data-og-kreditering).
 Det er foreløpig ikke valgt en egen lisens for koden og promptene.
+
+## Prøv Låtduell i Claude Code
+
+```text
+/latduell Mørk pop, kvinnelig alt, nitti BPM. Hun lar lyset stå og går.
+```
+
+[Arbeidsflyten](.claude/skills/latduell/SKILL.md) utvikler fem konsepter.
+Tre separate skriveagenter får hvert sitt konsept og skriver fire verslinjer
+og et refreng. En fjerde agent ser kun bestillingen og de anonyme skissene.
+Legg til «jeg vil velge selv» for å få A/B/C og velge tre linjer inkludert kroken.
+Disse skal stå ordrett i den ferdige låta. Dette krever flere modellkall enn
+vanlig skriving. Eksperimentet endrer ikke standardflyten.
+
+Du kan også bruke Python alene med tre egne tekstfiler. Hver må inneholde
+[Verse 1], fire linjer, [Chorus] og refrengtekst. Sett merkene på egne linjer.
+
+```bash
+python3 eval/latduell.py .latduell/demo blind en.txt to.txt tre.txt
+python3 eval/latduell.py .latduell/demo vis
+python3 eval/latduell.py .latduell/demo velg B 1 3 5
+python3 eval/latduell.py .latduell/demo sjekk ferdig.txt
+```
+
+Bruk en ny mappe per runde. Python stokker og nummererer skissene, lagrer
+valget og gir feilkode hvis en valgt linje mangler i ren sangtekst. Kontrollen
+ser etter minst én forekomst uansett plassering. Python skriver ingen tekst
+og bedømmer ikke kvaliteten. Mappa .latduell/ er ignorert av Git.

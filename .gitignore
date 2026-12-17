@@ -8,3 +8,6 @@ __pycache__/
 # Privat Hoggorm-arkiv (favoritter, utkast og lyttelogger). rim-bm leser
 # artists/Hoggorm/studio/fornoyd og tekster i Hoggorm-profilen. Skal ikke committes.
 artists/
+
+# Private konkurranser og arbeidskopier
+/.latduell/
